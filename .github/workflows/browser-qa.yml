@@ -62,7 +62,7 @@ jobs:
           --health-retries=24
     env:
       # The ONE application commit this reviewed revision approves for browser QA.
-      APPROVED_APP_SHA: c272cf12e1c04bc6b46e2a279fb509e1dce28944
+      APPROVED_APP_SHA: 867192537be97f079ad0c70b0f7fafdfe93d6e20
       APP_SHA: ${{ inputs.app_sha }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       EXPECTED_WORKFLOW_PATH: .github/workflows/browser-qa.yml
