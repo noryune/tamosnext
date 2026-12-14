@@ -1,0 +1,9 @@
+#!/bin/sh
+# TAM OS — staged-secret guard (local compensating control; fails closed).
+#
+# Tracked hook, activated per clone by `node tools/install-hooks.js` (core.hooksPath=.githooks, repository-local).
+# Policy lives in tools/security/hook-pre-commit.js: the commit is refused unless the pinned Gitleaks scanner
+# (tools/security/tool-pins.json) is configured, verified and finishes a clean scan of the staged changes.
+# Configure the scanner once per clone:  git config tamos.gitleaksPath <path to the pinned gitleaks executable>
+# LIMITATION: bypassed by `git commit --no-verify`; not a substitute for server-side scanning.
+exec node tools/security/hook-pre-commit.js

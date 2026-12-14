@@ -1,0 +1,29 @@
+# Normalize all text to LF in the repo and on checkout. The build concatenates source
+# files and compares byte-for-byte, so consistent LF endings keep the build reproducible
+# across Windows/macOS/Linux.
+* text=auto eol=lf
+
+# Binary assets — never touch line endings.
+*.xlsx binary
+*.xlsm binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.zip  binary
+*.ico  binary
+
+# Generated / frozen large HTML artifacts: still tracked, but marked generated so GitHub
+# collapses diffs and excludes them from language statistics. (They remain LF text.)
+dist/*.html                       linguist-generated=true
+dist/package-manifest.json        linguist-generated=true
+
+# Vendored third-party runtime (Distribution-1): byte-exact, Subresource-Integrity pinned —
+# never normalize line endings, and keep it out of language statistics.
+vendor/**                         -text linguist-vendored=true
+
+# Owner installation guide (v3.0.0): shipped byte-exact in the accepted installation archive with
+# Windows (CRLF) line endings — never normalize, or the staged release candidate stops reproducing.
+tools/deployment/PANDUAN-INSTALASI.md -text
+tam-intelligence-os-v2.5.2.html   linguist-generated=true

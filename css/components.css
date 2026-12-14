@@ -1,0 +1,511 @@
+/* ===== Cards / grid =====
+   UX-002B token note: padding / margin / gap / border-radius / font-size resolve
+   from tokens. Documented exceptions, applied consistently throughout:
+     (a) values below 4px (1px / 1.5px / 2px / 3px) — hairlines and optical
+         adjustments finer than the smallest spacing step;
+     (b) td / th padding — frozen by the table density invariant;
+     (c) fixed component geometry (width / height / max-width / min-width) —
+         layout arithmetic, not spacing. */
+.grid{display:grid;gap:var(--space-3);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-2{grid-template-columns:1.3fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+@media(max-width:1050px){.grid-4{grid-template-columns:repeat(2,1fr);} .grid-2{grid-template-columns:1fr;} .grid-3{grid-template-columns:1fr;}}
+/* A `1fr` track is minmax(auto,1fr), so its floor is the content's min-content
+   width — a wide table or chart then forces the track past its container and the
+   page scrolls horizontally, with .table-wrap's overflow-x:auto powerless because
+   the track already blew out. Letting grid children shrink restores containment
+   and hands scrolling back to the inner .table-wrap where it belongs. */
+.grid > *, .two-col > *{min-width:0;}
+/* UX-005C — canonical vertical section rhythm. Replaces the off-grid inline
+   `margin-bottom:14px` drift (was between --space-3 and --space-4) with one tokened
+   separator for stacked sections/cards/blocks. Presentation only. */
+.stack-section{margin-bottom:var(--space-4);}
+
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:var(--space-4);}
+.card h3{font-family:var(--sans);font-weight:650;font-size:var(--fs-4);letter-spacing:-.1px;margin:0 0 var(--space-3) 0;color:var(--text);}
+.card h3 .tag{font-family:var(--sans);font-size:var(--fs-1);color:var(--text-faint);font-weight:500;margin-left:var(--space-2);text-transform:uppercase;letter-spacing:.4px;}
+
+/* UX-002B: a stat card holds one number — it does not need 16/18px of chrome. */
+.stat-card{padding:var(--space-3) var(--space-4);}
+.stat-label{font-size:var(--fs-1);color:var(--text-faint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:var(--space-2);}
+/* UX-004D — Numeric Typography Standard. Business numbers use the primary UI font
+   (--sans) with tabular-nums so digits share a fixed advance width: KPI values,
+   currency, salaries, totals and metrics align in columns and never jitter as their
+   values change. Presentation only — no formatter, precision, locale or export
+   behaviour is affected. Monospace (--mono) is retained for technical/developer
+   inputs (e.g. textarea.input), not as the default business-number font. */
+.stat-value{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:var(--fs-5);font-weight:600;letter-spacing:-.3px;}
+.stat-sub{font-size:var(--fs-2);margin-top:var(--space-1);color:var(--text-dim);}
+.stat-sub.pos{color:var(--green);}
+.stat-sub.neg{color:var(--brick);}
+
+/* ===== Tables =====
+   DENSITY INVARIANT (UX-002B): td and th padding are frozen at 9px / 8px 10px.
+   Table density is information density; this refresh must not reduce it. */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-3);}
+th{
+  text-align:left;font-size:var(--fs-1);text-transform:uppercase;letter-spacing:.4px;color:var(--text-faint);
+  padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap;position:sticky;top:0;background:var(--surface);
+}
+td{padding:9px 10px;border-bottom:1px solid var(--border-soft);color:var(--text);vertical-align:middle;}
+tr:hover td{background:var(--surface-2);}
+td.num, th.num{text-align:right;font-family:var(--sans);font-variant-numeric:tabular-nums;}
+.mono{font-family:var(--sans);font-variant-numeric:tabular-nums;}
+.dim{color:var(--text-dim);}
+.faint{color:var(--text-faint);}
+
+.pill{display:inline-flex;align-items:center;gap:var(--space-1);padding:3px var(--space-2);border-radius:var(--radius-full);font-size:var(--fs-2);font-weight:600;white-space:nowrap;}
+.pill-gaji{background:var(--accent-soft);color:var(--accent);}
+.pill-rutin{background:var(--blue-soft);color:var(--blue);}
+.pill-kegiatan{background:var(--brick-soft);color:var(--brick);}
+.pill-income{background:var(--green-soft);color:var(--green);}
+.pill-other{background:var(--surface-3);color:var(--text-dim);}
+.pill-over{background:var(--brick-soft);color:var(--brick);}
+.pill-under{background:var(--green-soft);color:var(--green);}
+.pill-onbudget{background:var(--surface-3);color:var(--text-dim);}
+.pill-status-planned{background:rgba(201,161,92,0.16);color:#C9A15C;}
+.pill-status-scheduled{background:rgba(111,163,216,0.16);color:#6FA3D8;}
+/* UX-002B: the only status pill that changes — it now resolves from the new
+   --warn tokens in BOTH themes, so the base.css light override is gone.
+   Values are identical to the two literals it replaces: dark #D98A3D on
+   rgba(217,138,61,.16); light #8A5410 on rgba(196,120,40,.16). */
+.pill-status-partial{background:var(--warn-soft);color:var(--warn);}
+.pill-status-completed{background:rgba(79,174,124,0.16);color:#4FAE7C;}
+.pill-status-cancelled{background:rgba(193,84,63,0.16);color:#C1543F;}
+.pill-status-archived{background:var(--surface-3);color:#96A1BA;}
+
+.linklike{background:none;border:none;color:var(--text);font:inherit;cursor:pointer;padding:0;text-align:left;}
+.linklike:hover{color:var(--interactive);text-decoration:underline;}
+
+.actions-menu{position:relative;display:inline-block;}
+.actions-dropdown{position:absolute;right:0;top:calc(100% + 4px);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-1);z-index:20;min-width:170px;box-shadow:0 8px 28px rgba(0,0,0,.45);}
+/* v2.6.3b — floating layer: portaled to #menu-root and positioned with position:fixed
+   via JS (getBoundingClientRect), so it is never clipped by a table's overflow. */
+.actions-dropdown.floating{position:fixed;right:auto;z-index:990;}
+.actions-item{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:var(--fs-2);padding:var(--space-2);border-radius:var(--radius-sm);cursor:pointer;}
+.actions-item:hover{background:var(--surface-3);}
+.actions-item.danger{color:var(--brick);}
+
+.exec-timeline{display:flex;align-items:center;gap:0;margin:var(--space-2) 0;}
+.exec-stage{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);flex:none;width:70px;text-align:center;}
+.exec-connector{flex:1;height:2px;background:var(--border);margin-top:calc(var(--space-4) * -1);}
+.exec-dot{width:14px;height:14px;border-radius:var(--radius-full);background:var(--surface-3);border:2px solid var(--border);}
+.exec-stage.reached .exec-dot{background:var(--interactive);border-color:var(--interactive);}
+.exec-stage.cancelled .exec-dot{background:var(--brick);border-color:var(--brick);}
+.exec-stage-label{font-size:var(--fs-1);color:var(--text-dim);}
+.exec-stage.reached .exec-stage-label{color:var(--text);}
+
+.hist-list{display:flex;flex-direction:column;gap:var(--space-1);}
+.hist-row{display:grid;grid-template-columns:90px 1fr auto;gap:var(--space-2);font-size:var(--fs-2);align-items:baseline;}
+.hist-event{font-weight:600;color:var(--interactive);}
+.hist-note{color:var(--text-dim);}
+.hist-ts{font-size:var(--fs-1);}
+.pill-dup{background:var(--brick-soft);color:var(--brick);}
+
+.bar-track{width:100%;height:6px;background:var(--surface-3);border-radius:var(--radius-sm);overflow:hidden;}
+.bar-fill{height:100%;border-radius:var(--radius-sm);}
+
+/* ===== Forms ===== */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3);}
+.field{display:flex;flex-direction:column;gap:var(--space-1);}
+.field label{font-size:var(--fs-2);color:var(--text-dim);font-weight:500;}
+.field select, .field input{width:100%;}
+.hint{font-size:var(--fs-2);color:var(--text-faint);margin-top:var(--space-1);}
+
+.dropzone{
+  border:1.5px dashed var(--border);border-radius:var(--radius-lg);padding:var(--space-6) var(--space-5);text-align:center;
+  color:var(--text-dim);font-size:var(--fs-3);cursor:pointer;transition:border-color .12s,background .12s;
+}
+.dropzone:hover, .dropzone.drag{border-color:var(--interactive);background:var(--interactive-soft);}
+.dropzone .big{font-size:var(--fs-5);margin-bottom:var(--space-2);}
+
+.tabs{display:flex;gap:var(--space-1);border-bottom:1px solid var(--border-soft);margin-bottom:var(--space-4);}
+.tab{padding:var(--space-2) var(--space-3);font-size:var(--fs-3);color:var(--text-dim);border:none;background:transparent;border-bottom:2px solid transparent;font-weight:500;}
+.tab.active{color:var(--interactive);border-bottom-color:var(--interactive);}
+
+.section-title{font-family:var(--sans);font-size:var(--fs-4);font-weight:650;letter-spacing:-.1px;margin:var(--space-5) 0 var(--space-2) 0;}
+.divider{height:1px;background:var(--border-soft);margin:var(--space-4) 0;}
+
+.insight-list{display:flex;flex-direction:column;gap:var(--space-2);}
+.insight-item{display:flex;gap:var(--space-2);font-size:var(--fs-3);line-height:1.5;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-md);border-left:3px solid var(--interactive);}
+.insight-item.warn{border-left-color:var(--warn);}
+.insight-item.good{border-left-color:var(--green);}
+/* UX-005A — Action Center navigable row. An .insight-item rendered as a <button>:
+   normalize the control to the row layout and add a clear interactive affordance
+   (hover + focus). Severity stays on the left border AND an icon, never colour alone. */
+.action-item{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer;border-top:none;border-right:none;border-bottom:none;align-items:flex-start;}
+.action-item:hover{background:var(--surface-3);}
+.action-item .ac-ic{flex:none;}
+/* UX-006D2 — Action Center navigability affordance. A navigable row (<button
+   data-ac-nav>) and a non-navigable note (<div role="note">) were distinguishable
+   only on hover, which never arrives on touch. A persistent chevron marks the rows
+   that actually go somewhere. Decorative and CSS-only: the generated markup, the
+   destinations and the accessible names are untouched, and the chevron is not
+   exposed to assistive tech (the row already announces "navigate to …"). */
+.action-item .ac-text{flex:1;min-width:0;}
+.action-item::after{content:"›";flex:none;color:var(--text-faint);font-size:var(--fs-4);line-height:1.2;margin-left:var(--space-1);}
+.action-item:hover::after{color:var(--text);}
+
+/* UX-006D2 — Quick Actions are NAVIGATION, but they render in .head-controls beside
+   operational buttons (Generate Payroll, Reset All Data) with identical styling, so
+   "go somewhere" and "do something" were visually the same act. A quieter surface
+   plus a trailing arrow separates the two. Presentation only — the frozen UX-006C3
+   destinations, labels and handlers are unchanged, and this never disables or hides
+   a Quick Action for any principal. */
+.btn.quick-action{background:transparent;border-color:var(--border-soft);color:var(--text-dim);font-weight:500;}
+.btn.quick-action:hover{background:var(--surface-2);border-color:var(--text-faint);color:var(--text);}
+.btn.quick-action::after{content:"→";margin-left:var(--space-1);color:var(--text-faint);}
+.btn.quick-action:hover::after{color:var(--text);}
+
+/* UX-005B — data grid controls (sortable headers, pager, result count). Additive;
+   every value resolves from an existing token. */
+.grid-sort{background:none;border:none;color:var(--text-faint);font:inherit;font-size:var(--fs-1);text-transform:uppercase;letter-spacing:.4px;font-weight:600;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:2px;}
+.grid-sort:hover{color:var(--text-dim);}
+.grid-sort.active{color:var(--text);}
+.grid-sort-ind{font-size:var(--fs-1);}
+.grid-pager{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3);}
+.grid-page-ind{font-size:var(--fs-2);color:var(--text-dim);}
+.grid-page-size{width:auto;}
+.grid-count{font-variant-numeric:tabular-nums;}
+
+/* UX-005D — Global Search palette (Ctrl/Cmd+K). Reuses existing overlay/surface/
+   type/spacing tokens; navigation-only. Additive; no new colors or tokens. */
+.gsearch-overlay{position:fixed;inset:0;background:rgba(6,9,16,.6);display:flex;align-items:flex-start;justify-content:center;z-index:1000;padding:var(--space-6) var(--space-4);}
+.gsearch-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:600px;margin-top:6vh;box-shadow:0 12px 40px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column;max-height:70vh;}
+.gsearch-input{border:none;border-bottom:1px solid var(--border-soft);border-radius:0;font-size:var(--fs-4);padding:var(--space-4);width:100%;background:var(--surface);}
+.gsearch-input:focus{border-color:var(--interactive);}
+.gsearch-count{font-size:var(--fs-1);color:var(--text-faint);padding:var(--space-1) var(--space-4);}
+.gsearch-results{overflow-y:auto;padding:var(--space-2);}
+.gsearch-group{font-size:var(--fs-1);text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);font-weight:700;padding:var(--space-2) var(--space-2) var(--space-1);}
+.gsearch-item{display:flex;align-items:baseline;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);cursor:pointer;}
+.gsearch-item:hover{background:var(--surface-2);}
+.gsearch-item.active{background:var(--interactive-soft);}
+.gsearch-item-label{color:var(--text);font-size:var(--fs-3);font-weight:500;}
+.gsearch-item-meta{color:var(--text-dim);font-size:var(--fs-2);}
+.gsearch-item-type{margin-left:auto;color:var(--text-faint);font-size:var(--fs-1);text-transform:uppercase;letter-spacing:.4px;}
+.gsearch-empty{padding:var(--space-5) var(--space-4);text-align:center;color:var(--text-faint);font-size:var(--fs-3);}
+
+.badge-count{background:var(--brick);color:#fff;font-size:var(--fs-1);font-weight:700;border-radius:var(--radius-full);padding:1px var(--space-1);margin-left:auto;}
+
+.empty{padding:var(--space-6) var(--space-5);text-align:center;color:var(--text-faint);font-size:var(--fs-3);}
+.empty .big{font-size:var(--fs-5);margin-bottom:var(--space-2);opacity:.6;}
+
+.toast{
+  position:fixed;bottom:var(--space-5);right:var(--space-5);background:var(--surface-3);border:1px solid var(--border);
+  color:var(--text);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--fs-3);box-shadow:0 8px 30px rgba(0,0,0,.4);
+  z-index:999;max-width:340px;
+}
+
+.checkbox-row{display:flex;align-items:center;gap:var(--space-2);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(6,9,16,.6);display:flex;align-items:center;justify-content:center;z-index:998;padding:var(--space-5);}
+/* UX-005E — modal viewport containment. The shared modal primitive stays inside
+   the viewport and scrolls internally when its content is taller than the space
+   available (short/mobile viewports). Normalizes the proven people-helper pattern
+   (max-height:88vh; overflow-y:auto) onto the shared class, so the finance
+   Transaction Execute / Edit / Detail modals — which render the raw .modal — inherit
+   containment instead of each carrying a view-specific workaround. Presentation only. */
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-5);max-width:480px;width:100%;max-height:88vh;overflow-y:auto;}
+.modal h3{font-family:var(--sans);font-weight:650;letter-spacing:-.1px;margin:0 0 var(--space-2) 0;}
+.modal p{color:var(--text-dim);font-size:var(--fs-3);line-height:1.6;}
+.modal-actions{display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-4);}
+
+.kpi-chip{display:flex;align-items:center;gap:var(--space-1);font-size:var(--fs-2);color:var(--text-dim);}
+.dot{width:8px;height:8px;border-radius:var(--radius-full);display:inline-block;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;} .form-grid{grid-template-columns:1fr 1fr;}}
+
+.upload-preview-cat{margin-bottom:var(--space-4);}
+.upload-preview-cat h4{font-size:var(--fs-2);text-transform:uppercase;letter-spacing:.4px;color:var(--text-faint);margin:0 0 var(--space-2) 0;}
+
+.small-btn-row{display:flex;gap:var(--space-1);}
+
+/* UX-006D3 — narrow-viewport text containment. Long unbreakable tokens in card
+   prose (storage keys, identifiers, version strings) pushed the whole page into
+   horizontal scroll below ~480px: Release Notes overflowed the 375px viewport by
+   80px. `break-word` only engages when a word would otherwise overflow, so wider
+   viewports and normal copy are visually unchanged. Presentation only. */
+.card li, .card p, .card .desc{overflow-wrap:break-word;}
+/* AFI-2 (owner decision D4) — SESSION-mode auth views (js/ui/auth-view.js): checking,
+   sign-in, signed-in holding and unavailable. Additive; existing tokens only, so dark
+   and light follow the theme. A single centred column with the 16px gutter on phones. */
+.auth-screen{flex:1;min-width:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--space-4);box-sizing:border-box;}
+.auth-card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:var(--space-3);}
+.auth-title{font-family:var(--sans);font-size:var(--fs-5);font-weight:650;margin:0;color:var(--text);}
+.auth-title:focus{outline:none;}
+.auth-title:focus-visible{outline:2px solid var(--interactive);outline-offset:2px;}
+.auth-form{display:flex;flex-direction:column;gap:var(--space-3);}
+.auth-lead, .auth-notice{margin:0;color:var(--text-dim);}
+.auth-message{margin:0;min-height:1.2em;font-size:var(--fs-2);color:var(--text-dim);}
+.auth-message-warn{color:var(--warn);}
+.auth-actions{display:flex;justify-content:flex-end;gap:var(--space-2);}
+/* UX-1 (Owner GO 2026-11-17, UX-OD-01): additive Unified Experience components. No existing
+   rule or token value changes; the --ink-* tokens are new, for badge text over the existing
+   -soft backgrounds (the solid tones do not all reach 4.5:1 in the light theme). */
+:root, :root[data-theme="dark"]{--ink-info:#8DB8E4;--ink-attention:#E8A563;--ink-final:#2FD3CA;--ink-planned:#D9B577;--ink-done:#6CC596;--ink-stop:#E58471;--ink-neutral:var(--text-dim);--final-soft:rgba(8,185,176,0.14);}
+:root[data-theme="light"]{--ink-info:#1F5290;--ink-attention:#7A4A0E;--ink-final:#066B65;--ink-planned:#7A5214;--ink-done:#1E6340;--ink-stop:#8F2E1B;--final-soft:rgba(10,133,126,0.12);}
+.ux-money{font-variant-numeric:tabular-nums;white-space:nowrap;}
+td .ux-money{display:inline-block;text-align:right;}
+.ux-badge{display:inline-flex;align-items:center;gap:var(--space-1);padding:2px var(--space-2);border-radius:var(--radius-full);font-size:var(--fs-2);font-weight:600;white-space:nowrap;background:var(--surface-3);color:var(--ink-neutral);}
+.ux-badge-mark{font-size:var(--fs-1);line-height:1;}
+.ux-tone-info{background:var(--blue-soft);color:var(--ink-info);}
+.ux-tone-attention{background:var(--warn-soft);color:var(--ink-attention);}
+.ux-tone-final{background:var(--final-soft);color:var(--ink-final);}
+.ux-tone-planned{background:var(--accent-soft);color:var(--ink-planned);}
+.ux-tone-done{background:var(--green-soft);color:var(--ink-done);}
+.ux-tone-stop{background:var(--brick-soft);color:var(--ink-stop);}
+.ux-home-grid{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:var(--space-4);}
+.ux-home-grid > *{min-width:0;}
+.ux-card{display:flex;flex-direction:column;gap:var(--space-2);}
+.ux-card h2{margin:0;}
+.ux-card-value{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:clamp(18px,2.4vw,28px);font-weight:600;line-height:1.15;overflow-wrap:normal;}
+.ux-card-actions{margin-top:auto;display:flex;gap:var(--space-2);flex-wrap:wrap;}
+.ux-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-3);margin:0;font-size:var(--fs-3);}
+.ux-kv dt{color:var(--text-dim);margin:0;}
+.ux-kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;}
+.ux-chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-3) 0;}
+.ux-chip{display:inline-flex;align-items:center;gap:var(--space-1);min-height:32px;padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-2);cursor:pointer;}
+.ux-chip[aria-pressed="true"]{background:var(--interactive-soft);border-color:var(--interactive);color:var(--text);font-weight:600;}
+.ux-chip:focus-visible{outline:2px solid var(--interactive);outline-offset:2px;}
+.ux-chip:disabled{opacity:.55;cursor:not-allowed;}
+.ux-chip-count{font-variant-numeric:tabular-nums;font-weight:700;}
+.ux-steps{display:flex;flex-wrap:wrap;gap:var(--space-2);list-style:none;margin:0 0 var(--space-3) 0;padding:0;font-size:var(--fs-2);}
+.ux-step{padding:var(--space-1) var(--space-2);border-radius:var(--radius-sm);border:1px solid var(--border-soft);color:var(--text-dim);}
+.ux-step[aria-current="step"]{border-color:var(--interactive);color:var(--text);font-weight:600;background:var(--interactive-soft);}
+.ux-step-done{color:var(--ink-done);}
+.ux-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--warn-soft);color:var(--text);margin-bottom:var(--space-3);font-size:var(--fs-3);}
+.ux-muted{color:var(--text-dim);font-size:var(--fs-2);margin:0;}
+.ux-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1);font-size:var(--fs-3);}
+.ux-list li{display:flex;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap;}
+.ux-list .mono{font-size:var(--fs-1);color:var(--text-faint);overflow-wrap:anywhere;}
+@media(max-width:768px){.ux-chip, .ux-card-actions .btn{min-height:44px;}}
+@media(prefers-reduced-motion:reduce){.ux-chip, .ux-badge{transition:none;}}
+
+/* SESSION enterprise surfaces. The LOCAL shell keeps its own layout. */
+#app:has(> .main #authTitle) > .sidebar{
+  padding-top:var(--space-5);height:100dvh;
+}
+#app:has(> .main #authTitle) > .sidebar .nav{
+  flex:1;min-height:0;overflow:auto;scrollbar-width:thin;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-group-head{
+  min-height:36px;text-transform:uppercase;font-size:11px;letter-spacing:.07em;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-item{
+  border-radius:var(--radius-md);min-height:42px;font-size:13px;
+}
+#app:has(> .main #authTitle) > .sidebar .nav-item.active{
+  font-weight:700;color:var(--interactive);background:var(--interactive-soft);
+}
+#app:has(> .main #authTitle) > .sidebar .sidebar-foot{
+  padding-top:var(--space-4);padding-bottom:var(--space-2);
+}
+#app > .main:has(#authTitle) {max-width:1600px;width:100%;}
+#app > .main:has(#authTitle) .page-head{align-items:center;gap:var(--space-3);}
+#app > .main:has(#authTitle) .page-head h1{font-size:clamp(26px,3vw,36px);font-weight:720;letter-spacing:-.035em;}
+#app > .main:has(#authTitle) .card,
+.auth-screen .auth-card{
+  min-width:0;border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+  box-shadow:0 1px 2px rgba(25,41,68,.06);background:var(--surface);
+}
+#app > .main:has(#authTitle) .section-title{letter-spacing:-.012em;line-height:1.35;}
+#app > .main:has(#authTitle) .table-wrap{max-width:100%;overflow:auto;scrollbar-width:thin;}
+#app > .main:has(#authTitle) .table-wrap table{min-width:max-content;}
+#app > .main:has(#authTitle) .table-wrap th,
+#app > .main:has(#authTitle) .table-wrap td{padding:var(--space-3);vertical-align:middle;}
+#app > .main:has(#authTitle) .table-wrap thead th{background:var(--surface-2);color:var(--text-dim);}
+#app > .main:has(#authTitle) .table-wrap td:has(> .ux-money){text-align:right;}
+#app > .main:has(#authTitle) .btn,.auth-screen .btn{min-height:40px;border-radius:var(--radius-md);font-weight:650;}
+#app > .main:has(#authTitle) .btn:focus-visible,.auth-screen button:focus-visible,
+#app:has(> .main #authTitle) > .sidebar button:focus-visible{
+  outline:2px solid var(--interactive);outline-offset:2px;
+}
+#app > .main:has(#authTitle) .auth-message-warn{padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);background:var(--warn-soft);color:var(--ink-attention);}
+.auth-screen{min-height:100dvh;}
+.auth-screen .auth-card{max-width:450px;padding:clamp(var(--space-4),5vw,var(--space-6));gap:var(--space-4);}
+.auth-screen .auth-title{font-size:clamp(23px,4vw,30px);letter-spacing:-.03em;}
+.auth-screen input.input{min-height:44px;}
+.auth-screen .auth-actions{flex-wrap:wrap;align-items:center;}
+.auth-brand{display:flex;align-items:center;gap:var(--space-2);font-weight:720;color:var(--text);}
+.auth-brand img{width:34px;height:34px;}
+.enterprise-home{display:grid;gap:var(--space-5);min-width:0;}
+.enterprise-period{margin:0;color:var(--text-dim);font-weight:650;font-size:var(--fs-3);}
+.enterprise-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:var(--space-3);}
+.enterprise-kpi{margin:0;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);border-top:3px solid var(--interactive);border-radius:var(--radius-md);background:var(--surface-2);min-width:0;}
+.enterprise-kpi dt{font-weight:650;color:var(--text-dim);font-size:var(--fs-3);}
+.enterprise-kpi dd{margin:0;font-size:clamp(19px,2.2vw,28px);font-weight:720;letter-spacing:-.026em;line-height:1.2;overflow-wrap:anywhere;}
+.enterprise-kpi dd .ux-money{white-space:normal;}
+.enterprise-kpi:nth-child(3){border-top-color:var(--identity-teal);}
+.enterprise-home .ux-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:var(--space-4);}
+.enterprise-home .ux-card{gap:var(--space-3);}
+.enterprise-quick-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);}
+@media(max-width:768px){
+  .enterprise-home{gap:var(--space-4);}
+  .enterprise-home .ux-home-grid{grid-template-columns:minmax(0,1fr);}
+  #app > .main:has(#authTitle) .btn,.auth-screen .btn{min-height:44px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #app:has(> .main #authTitle) > .sidebar{transition:none;}
+}
+
+/* Approval actions stay in the detail's flow and give way to its confirmation panel. */
+.session-workflow-bar{
+  position:sticky;top:var(--space-2);z-index:5;min-width:0;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-3);margin-block:var(--space-3);
+  border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);
+  box-shadow:0 2px 4px rgba(25,41,68,.12);
+}
+.session-workflow-summary{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;}
+.session-workflow-bar .head-controls,.session-workflow-bar .auth-actions{flex-wrap:wrap;min-width:0;margin:0;}
+.session-workflow-bar .ux-money{white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:768px){
+  .session-workflow-bar{top:calc(44px + var(--space-3));}
+  .session-workflow-bar .head-controls,.session-workflow-bar .auth-actions{justify-content:flex-start;}
+}
+@media(max-height:480px){
+  .session-workflow-bar{position:static;}
+}
+
+/* UX-OPS-1 (Owner GO 2026-12-02): selection columns, batch bars, the batch card, the overtime
+   worksheet, the Payments page and the employee list tools. Scoped to these classes only; the bar
+   stays below the sidebar, the profile menu and every overlay (z-index 4). */
+.ux-pick-cell{width:36px;text-align:center;}
+.ux-pick{width:18px;height:18px;margin:0;accent-color:var(--interactive);cursor:pointer;}
+.ux-pick:disabled{cursor:not-allowed;}
+tr.ux-row-picked td{background:var(--accent-soft);}
+tr.ux-row-invalid td{background:var(--surface-2);}
+.ux-batch-bar{
+  position:sticky;top:var(--space-2);z-index:4;min-width:0;
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);
+  padding:var(--space-2) var(--space-3);margin-block:var(--space-3);
+  border:1px solid var(--border-soft);border-radius:var(--radius-md);background:var(--surface);
+  box-shadow:0 2px 4px rgba(25,41,68,.12);
+}
+.ux-batch-bar .hint{flex-basis:100%;margin:0;}
+.ux-batch-count{font-weight:600;margin-right:var(--space-2);}
+.ux-pay-form label{font-size:var(--fs-2);color:var(--text-dim);}
+.ux-pay-form .input{width:auto;min-width:0;}
+.ux-batch{margin-bottom:var(--space-4);}
+.ux-batch .ux-kv{max-width:420px;margin-block:var(--space-3);}
+.ux-batch-excluded{margin:0 0 var(--space-3);padding-left:var(--space-5);}
+.ux-batch-progress{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-block:var(--space-3);}
+.ux-batch-progress progress{width:min(320px,100%);height:10px;accent-color:var(--interactive);}
+.ux-sheet td{vertical-align:top;}
+.ux-sheet .input{width:100%;min-width:90px;}
+.ux-sheet td:nth-child(4) .input{min-width:64px;max-width:90px;}
+.ux-list-tools{flex-wrap:wrap;align-items:center;}
+.ux-list-tools .input[type="search"]{min-width:0;width:min(320px,100%);}
+@media(max-width:768px){
+  .ux-batch-bar{top:calc(44px + var(--space-3));}
+  .ux-pick{width:22px;height:22px;}
+  .ux-pay-form .input,.ux-list-tools .input[type="search"]{width:100%;}
+}
+@media(max-height:480px){
+  .ux-batch-bar{position:static;}
+}
+
+/* UX-OPS-1 compact refinement (Owner GO 2026-12-02 "Acceptance data & compact UI refinement").
+   SESSION surfaces only; the LOCAL shell is unchanged. Desktop controls are about 32px high with one
+   type style; at 768px and below every control keeps a 44px touch target. Expanded navigation shows
+   labels only; the collapsed desktop rail keeps its icons (each item keeps its title / accessible name). */
+#app > .main:has(#authTitle) .btn{
+  min-height:32px;padding:0 var(--space-3);display:inline-flex;align-items:center;justify-content:center;
+  gap:var(--space-1);font-size:var(--fs-3);font-weight:600;line-height:1.2;white-space:nowrap;
+}
+#app > .main:has(#authTitle) .btn-sm{min-height:28px;padding:0 var(--space-2);font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .btn-icon{min-width:32px;padding:0;font-size:var(--fs-5);line-height:1;}
+#app > .main:has(#authTitle) .btn-danger{border-color:var(--brick);}
+#app > .main:has(#authTitle) .input,
+#app > .main:has(#authTitle) select{min-height:32px;padding:var(--space-1) var(--space-2);font-size:var(--fs-3);}
+#app > .main:has(#authTitle) textarea.input{min-height:64px;}
+#app > .main:has(#authTitle) .page-head{margin-bottom:var(--space-4);}
+#app > .main:has(#authTitle) .page-head h1{font-size:clamp(22px,2.4vw,28px);}
+#app > .main:has(#authTitle) .breadcrumb{margin-bottom:var(--space-2);}
+#app > .main:has(#authTitle) .card{padding:var(--space-4) var(--space-5);}
+#app > .main:has(#authTitle) .card > :first-child{margin-top:0;}
+#app > .main:has(#authTitle) .section-title{margin:var(--space-5) 0 var(--space-2);}
+#app > .main:has(#authTitle) .section-title + .hint,
+#app > .main:has(#authTitle) .section-title + p{margin-top:0;}
+#app > .main:has(#authTitle) .hint{margin:var(--space-1) 0 var(--space-3);line-height:1.45;}
+#app > .main:has(#authTitle) .head-controls,
+#app > .main:has(#authTitle) .auth-actions{gap:var(--space-2);margin-block:var(--space-2);}
+#app > .main:has(#authTitle) .head-controls > label{font-size:var(--fs-2);font-weight:600;color:var(--text-dim);margin-left:var(--space-1);}
+#app > .main:has(#authTitle) .head-controls > label:first-child{margin-left:0;}
+#app > .main:has(#authTitle) .empty{padding:var(--space-4);}
+#app > .main:has(#authTitle) .table-wrap th,
+#app > .main:has(#authTitle) .table-wrap td{padding:var(--space-2) var(--space-3);}
+#app > .main:has(#authTitle) .table-wrap thead th{font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .table-wrap td .btn{min-height:28px;padding:0 var(--space-2);font-size:var(--fs-2);}
+#app > .main:has(#authTitle) .auth-message{margin-block:var(--space-2);}
+#app > .main:has(#authTitle) .auth-lead{font-size:var(--fs-3);line-height:1.5;margin-bottom:var(--space-3);}
+#app > .main:has(#authTitle) .card > .ux-kv{max-width:520px;margin-block:var(--space-3);}
+/* One toolbar row: filters / month on the left, the page actions or Export CSV on the right. */
+.ux-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin-block:var(--space-2) var(--space-3);min-width:0;}
+.ux-toolbar > .head-controls,.ux-toolbar > .auth-actions{margin:0;flex-wrap:wrap;min-width:0;}
+.ux-toolbar > .auth-actions{margin-left:auto;}
+/* Sidebar: labels only in the expanded and drawer navigation; tighter rows. */
+#app:has(> .main #authTitle) > .sidebar .nav{gap:var(--space-1);}
+#app:has(> .main #authTitle) > .sidebar .nav-group-head{min-height:28px;padding:var(--space-1) var(--space-3);}
+#app:has(> .main #authTitle) > .sidebar .nav-item{min-height:32px;padding:var(--space-1) var(--space-3);}
+#app:has(> .main #authTitle) > .sidebar .nav .ic{display:none;}
+#app:has(> .main #authTitle) > .sidebar .sidebar-profile-btn{min-height:40px;}
+@media(min-width:769px){
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav-item{min-height:36px;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav-group-head{min-height:var(--space-2);padding:0;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic{display:inline-block;}
+  /* Final sidebar icons: one 20px line SVG per item, centred; its stroke follows the item colour. */
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic{width:20px;height:20px;line-height:0;}
+  #app:has(> .main #authTitle) > .sidebar.collapsed .nav .ic .nav-svg{display:block;width:20px;height:20px;}
+}
+@media(max-width:768px){
+  #app > .main:has(#authTitle) .btn,
+  #app > .main:has(#authTitle) .table-wrap td .btn{min-height:44px;padding:0 var(--space-3);font-size:var(--fs-3);}
+  #app > .main:has(#authTitle) .btn-icon{min-width:44px;}
+  #app > .main:has(#authTitle) .input,
+  #app > .main:has(#authTitle) select{min-height:44px;}
+  #app > .main:has(#authTitle) .card{padding:var(--space-3);}
+  #app:has(> .main #authTitle) > .sidebar .nav-item{min-height:44px;}
+  .ux-toolbar > .auth-actions{margin-left:0;}
+}
+/* UX-OPS-1 final motion polish (Owner GO 2026-12-02): one easing curve and four durations, shared by every
+   SESSION transition and animation (kept here, not in tokens.css, which stays byte-identical). Reduced motion sets every duration to zero (nothing moves, nothing waits). */
+:root{
+  --motion-ease:cubic-bezier(.2,0,0,1);
+  --motion-fast:120ms;     /* hover / active colours, profile menu */
+  --motion-dialog:150ms;   /* confirmation panels */
+  --motion-page:170ms;     /* page entry after a navigation */
+  --motion-panel:200ms;    /* sidebar collapse width, mobile drawer slide */
+  --motion-shift:5px;      /* page entry vertical travel */
+}
+@media(prefers-reduced-motion:reduce){
+  :root{--motion-fast:0ms;--motion-dialog:0ms;--motion-page:0ms;--motion-panel:0ms;--motion-shift:0px;}
+}
+/* UX-OPS-1 final motion polish (Owner GO 2026-12-02): SESSION surfaces only, built on the motion tokens.
+   Page entry and confirmation panels animate only through a class the workspace adds after a navigation or
+   when a panel first appears (js/ui/session-workspace-view.js); an ordinary repaint never replays them.
+   Only opacity and transform move, so nothing shifts the layout. */
+@keyframes sw-page-enter{from{opacity:0;transform:translateY(var(--motion-shift));}to{opacity:1;transform:none;}}
+@keyframes sw-pop{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:none;}}
+@keyframes sw-drawer-leave{from{transform:translateX(0);}to{transform:translateX(-100%);}}
+#app > .main.sw-page-enter > :not(.breadcrumb){animation:sw-page-enter var(--motion-page) var(--motion-ease) backwards;}
+#app > .main:has(#authTitle) .sw-dialog-enter{animation:sw-pop var(--motion-dialog) var(--motion-ease) backwards;transform-origin:50% 0;}
+#app:has(> .main #authTitle) .sidebar-profile-menu.sw-menu-enter{animation:sw-pop var(--motion-fast) var(--motion-ease) backwards;transform-origin:0 100%;}
+#app:has(> .main #authTitle) > .sidebar{transition:width var(--motion-panel) var(--motion-ease);}
+#app > .main:has(#authTitle) .btn,.auth-screen .btn,#app:has(> .main #authTitle) > .sidebar .btn,
+#app:has(> .main #authTitle) > .sidebar .nav-item,#app:has(> .main #authTitle) > .sidebar .sidebar-collapse-btn{
+  transition:background-color var(--motion-fast) var(--motion-ease),border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),box-shadow var(--motion-fast) var(--motion-ease),filter var(--motion-fast) var(--motion-ease);
+}
+@media(max-width:768px){
+  #app:has(> .main #authTitle) > .sidebar{transition:transform var(--motion-panel) var(--motion-ease);}
+  #app:has(> .main #authTitle) > .sidebar.sw-drawer-leave{animation:sw-drawer-leave var(--motion-panel) var(--motion-ease) backwards;}
+}
+@media(prefers-reduced-motion:reduce){
+  #app > .main.sw-page-enter > :not(.breadcrumb),#app > .main:has(#authTitle) .sw-dialog-enter,
+  #app:has(> .main #authTitle) .sidebar-profile-menu.sw-menu-enter,#app:has(> .main #authTitle) > .sidebar.sw-drawer-leave{animation:none;}
+  #app:has(> .main #authTitle) > .sidebar{transition:none;}
+}

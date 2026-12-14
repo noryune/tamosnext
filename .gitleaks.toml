@@ -1,0 +1,51 @@
+# TAMOS Gitleaks configuration (R-4).
+#
+# The default Gitleaks rules stay fully active. Each allowlist below suppresses ONE reviewed false positive:
+# it requires the exact rule AND the exact file AND the exact matched value (condition = "AND"), so the same
+# rule still fires on any other value in the same file and on the same value anywhere else. No rule is
+# disabled and no file is excluded as a whole. Reviewed 2026-12-04 in the zero-cost security baseline
+# (TAMOS-SEC-BASELINE-2026-12-04); add an entry only after review, with the reason.
+
+title = "TAMOS gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "localStorage key name for UI preferences, not a credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^js/boot/theme-boot\.js$''']
+regexes = ['''^tam_ui_prefs_v1$''']
+
+[[allowlists]]
+description = "Deliberately fabricated, malformed token-shaped test value (labelled fake in the test)"
+targetRules = ["github-pat"]
+condition = "AND"
+paths = ['''^tools/browser-qa/session\.spec\.js$''']
+regexes = ['''^ghp_BQAfabricatedTOKEN000000000000000000$''']
+
+[[allowlists]]
+description = "Fabricated password used by a server test to prove it never leaks into responses"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^server/tests/Http/LifecycleRoutingTest\.php$''']
+regexes = ['''^hunter2-secret-long$''']
+
+[[allowlists]]
+description = "SHA-256 digest pins in the build verifier (CSS golden master, current and prior, and the authz oracle pin), not secrets"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tools/verify-build\.js$''']
+regexes = [
+  '''^78d6dd315e43347770c780eca5ffce4591cbaae5db5c1ffaba06ab399786f8ef$''',
+  '''^60dde600fce5ebe389160efdaf8c3ded5dca32c0882d7fb8079b2cde7d91a7d1$''',
+  '''^fa449d17a34fc4863fb67155cce14f4db54fb116b80225bb3138c4324ba1ec05$''',
+]
+
+[[allowlists]]
+description = "Prose fragment in an archived design record (file name and a11y wording), not a credential"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/99-archive/roadmap-completed/UX-006-Identity-Personal-Workspace-Architecture\.md$''']
+regexes = ['''^responsive/a11y$''']

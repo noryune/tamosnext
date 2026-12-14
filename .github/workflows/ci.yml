@@ -1,0 +1,136 @@
+name: CI
+
+# Verify + build the Distribution-1 deployment package on every change to main and on demand.
+# The app needs no dependencies — Node is used only for the build/verify tooling,
+# so there is no `npm install` step.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js (LTS)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Print Node version
+        run: node --version
+
+      - name: Verify build
+        run: node tools/verify-build.js
+
+      # Deterministic identity / authorization / SESSION runtime harnesses (fixed allowlist;
+      # no network, no clock, no credentials — fetch is a stub and the API timeout is a
+      # virtual timer). Each is a blocking step: a non-zero exit fails the job. The rest of
+      # the runtime suite is still run locally only.
+      - name: Runtime harness - identity foundation
+        run: node tools/verify-identity-foundation-runtime.js
+
+      - name: Runtime harness - session identity
+        run: node tools/verify-session-identity-runtime.js
+
+      - name: Runtime harness - identity selection
+        run: node tools/verify-identity-selection-runtime.js
+
+      - name: Runtime harness - workspace self-scope
+        run: node tools/verify-workspace-selfscope-runtime.js
+
+      - name: Runtime harness - authorization
+        run: node tools/verify-authz-runtime.js
+
+      - name: Runtime harness - SESSION auth boot (AFI-2)
+        run: node tools/verify-auth-boot-runtime.js
+
+      - name: Runtime harness - SESSION credential flows (AFI-3)
+        run: node tools/verify-auth-flow-runtime.js
+
+      - name: Runtime harness - SESSION Employee workspace (AFI-4a)
+        run: node tools/verify-session-employee-runtime.js
+
+      - name: Runtime harness - SESSION Overtime workspace (AFI-4b1)
+        run: node tools/verify-session-overtime-runtime.js
+
+      - name: Runtime harness - SESSION Payroll workspace (AFI-4c1)
+        run: node tools/verify-session-payroll-runtime.js
+
+      - name: Runtime harness - SESSION Audit (AFI-4g)
+        run: node tools/verify-session-audit-runtime.js
+
+      - name: Runtime harness - development identity isolation (AFI-5a)
+        run: node tools/verify-dev-local-runtime.js
+
+      - name: Runtime harness - identity transition (AFI-5b)
+        run: node tools/verify-afi5-runtime.js
+
+      - name: Runtime harness - SESSION graduated shell (U1)
+        run: node tools/verify-session-shell-runtime.js
+
+      - name: Runtime harness - SESSION Finance (Phase 1)
+        run: node tools/verify-session-ledger-runtime.js
+
+      - name: Runtime harness - SESSION Finance Requests (I4)
+        run: node tools/verify-session-requests-runtime.js
+
+      - name: Runtime harness - SESSION-only production package (U-ISO)
+        run: node tools/verify-session-package-runtime.js
+
+      - name: Runtime harness - SESSION batch operations (UX-OPS-1)
+        run: node tools/verify-ux-ops1-runtime.js
+
+      # Offline release guard (release immutability hardening): mocked GitHub API, git and gh;
+      # never touches the network, a tag or a release.
+      - name: Release guard selftest
+        run: node tools/release-publish.js --selftest
+
+      - name: Build deployment package
+        run: node tools/build-package.js
+
+      - name: Confirm the build reproduces the committed package manifest
+        run: git diff --exit-code -- dist/package-manifest.json
+
+      - name: Resolve package name from APP_VERSION
+        id: meta
+        run: |
+          VERSION="$(node -e "process.stdout.write(require('./tools/app-version.js').readAppMeta().version)")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=dist/tam-os-v$VERSION-package.zip" >> "$GITHUB_OUTPUT"
+          echo "artifact=tam-os-v$VERSION-package" >> "$GITHUB_OUTPUT"
+
+      - name: Confirm package ZIP and manifest exist
+        run: |
+          for f in "${{ steps.meta.outputs.zip }}" dist/package-manifest.json; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Expected package output not found: $f"
+              exit 1
+            fi
+            echo "Found $f ($(wc -c < "$f") bytes)"
+          done
+
+      - name: Upload deployment package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.meta.outputs.artifact }}
+          path: |
+            ${{ steps.meta.outputs.zip }}
+            dist/package-manifest.json
+          if-no-files-found: error
+
+      # G-M2B: placed last so earlier lines (and their reviewed Semgrep parse records) keep their positions.
+      - name: Runtime harness - activity log data minimization (G-M2B)
+        run: node tools/verify-activity-log-minimization-runtime.js

@@ -1,0 +1,77 @@
+name: Security
+
+# Zero-cost repository security checks: Gitleaks CLI (secrets), pinned and verified against
+# tools/security/tool-pins.json, plus the vendored dependency inventory and advisory watchlist.
+# PHP static checks are enforced by tools/verify-backend-boundary.js (required check backend-verify);
+# JavaScript and GitHub Actions code is analysed by CodeQL (codeql.yml). Semgrep was retired (SAST-1).
+#
+# Nothing leaves GitHub: no SARIF or artifact upload, Gitleaks output redacted.
+# A scan that is incomplete (failed download or verification, scanner error) FAILS; it is never reported as clean.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1"   # weekly full scan (Monday 02:00 UTC): full history, all files, advisory watchlist
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      FULL_SCAN: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - name: Checkout repository (full history for the secret scan)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Gitleaks (archive and executable verified)
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./tools/security/tool-pins.json').gitleaks.version")
+          NAME=$(node -p "require('./tools/security/tool-pins.json').gitleaks.archives.linux_x64.name")
+          ARCHIVE_SHA=$(node -p "require('./tools/security/tool-pins.json').gitleaks.archives.linux_x64.sha256")
+          EXE_SHA=$(node -p "require('./tools/security/tool-pins.json').gitleaks.executables.linux_x64")
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks/$NAME" "https://github.com/gitleaks/gitleaks/releases/download/v$VER/$NAME"
+          echo "$ARCHIVE_SHA  $RUNNER_TEMP/gitleaks/$NAME" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks/$NAME" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$EXE_SHA  $RUNNER_TEMP/gitleaks/gitleaks" | sha256sum -c -
+          test "$("$RUNNER_TEMP/gitleaks/gitleaks" version)" = "$VER"
+
+      - name: Secret scan (Gitleaks, redacted)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -uo pipefail
+          GL="$RUNNER_TEMP/gitleaks/gitleaks"
+          if [ "$FULL_SCAN" = "true" ]; then RANGE="--all"; SCOPE="full history (all refs)"; else RANGE="$BASE_SHA..$HEAD_SHA"; SCOPE="PR commits $BASE_SHA..$HEAD_SHA"; fi
+          rc_hist=0; "$GL" git . --log-opts="$RANGE" --config .gitleaks.toml --redact=100 --no-banner --exit-code 1 || rc_hist=$?
+          rc_dir=0; "$GL" dir . --config .gitleaks.toml --redact=100 --no-banner --exit-code 1 || rc_dir=$?
+          {
+            echo "### Gitleaks: $SCOPE + working tree"
+            echo "- history scan exit: $rc_hist; tree scan exit: $rc_dir (0 clean, 1 finding, other = scan failed)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for rc in $rc_hist $rc_dir; do
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then echo "::error::Gitleaks scan INCOMPLETE (exit $rc) — not a clean result"; exit 3; fi
+          done
+          if [ "$rc_hist" -eq 1 ] || [ "$rc_dir" -eq 1 ]; then echo "::error::Gitleaks reported a possible secret (values redacted)"; exit 1; fi
+          echo "Gitleaks: clean ($SCOPE + working tree)"
+
+      - name: Vendored dependency inventory and advisory watchlist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node tools/security/check-vendored-inventory.js
+          if [ "$FULL_SCAN" = "true" ]; then node tools/security/watchlist-check.js; else echo "Advisory watchlist runs in the weekly full scan."; fi

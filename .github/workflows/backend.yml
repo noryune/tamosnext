@@ -1,0 +1,342 @@
+name: Backend
+
+# Backend Foundation: lint, boundary-check and test the PHP backend under server/.
+# PHP comes from the GitHub-hosted runner image (no third-party setup action). Both jobs fail
+# loudly if that PHP is not 8.3.x — the production target (ADR-0004) — rather than testing
+# against a different version. No Composer.
+#
+# backend-db (BF-2A) runs the database suite against a disposable MariaDB service container.
+# It is the authoritative database integration environment; it never reaches Hostinger.
+# GO-1 (2026-11-27): it runs twice — MariaDB 10.11.19 (the control) and
+# MariaDB 11.8.9 (the production target, with the Hostinger defaults observed in H-1:
+# innodb_snapshot_isolation=ON, global isolation READ-COMMITTED; D-1 2026-11-30: wait_timeout=20),
+# each in its own throw-away container.
+#
+# Dependency-aware selection (SEC-HARDENING 2026-12-04): the `changes` job runs tools/ci-select.js, which is
+# deny-by-default — backend-db is skipped only when EVERY changed file is in a verified skip-safe class that the
+# backend neither reads nor runs (paths the backend names are found by scanning server/ on each run), or, on a
+# push to main, when the merge tree is identical to a PR head whose run passed both database jobs. The reason is
+# written to the job summary. If the selector fails or gives no answer, backend-db RUNS — always both MariaDB
+# jobs (the decision is per job, never per matrix entry). backend-verify always runs. workflow_dispatch always
+# runs everything. Each database job records the tree it tested in a step name ("Tested tree <sha>").
+#
+# G-CI1 (2026-12-13): the required check is the stable, non-matrix job `backend-db`. It runs on every execution
+# and passes only when (A) the selector job SUCCEEDED and answered exactly run=false, so the database jobs were
+# skipped on purpose, or (B) both MariaDB jobs succeeded. Everything else — a failed, cancelled or skipped database
+# job, a failed or silent selector — fails it (tools/ci-select.js --gate; the same function its selftest runs).
+# The database jobs are named "backend-db (MariaDB <version>)" so no other check shares the required name.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read   # read-only: look up the PR run whose tree a main push repeats
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+      reason: ${{ steps.select.outputs.reason }}
+      tree: ${{ steps.tree.outputs.tree }}
+    steps:
+      - name: Checkout repository (history for the change set)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Record the tree this run tests (pull_request = the merge ref, not the PR head)
+        id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      - name: Select the database suite (deny by default)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node tools/ci-select.js --selftest
+          case "$EVENT" in
+            pull_request) node tools/ci-select.js --base "$PR_BASE" --head "$PR_HEAD" ;;
+            push) node tools/ci-select.js --push --base "$PUSH_BEFORE" --head "$PUSH_AFTER" ;;
+            *) echo "run=true" >> "$GITHUB_OUTPUT"; echo "reason=$EVENT always runs the database suite" >> "$GITHUB_OUTPUT"
+               echo "### Database suite: RUN — $EVENT always runs it" >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+  backend-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js (LTS)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+
+      - name: Require the runner's PHP to be 8.3.x
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 ? 0 : 1);' || {
+            echo "::error::Runner PHP is not 8.3.x. Stop: adding a PHP setup action needs owner approval (CLAUDE.md §20)."
+            exit 1
+          }
+
+      - name: Lint every tracked PHP file
+        run: |
+          set -e
+          count=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null
+            count=$((count + 1))
+          done < <(git ls-files -z -- 'server/*.php')
+          test "$count" -gt 0
+          echo "php -l: $count files, no syntax errors"
+
+      - name: Backend boundary check (selftest, then the repository)
+        run: |
+          node tools/verify-backend-boundary.js --selftest
+          node tools/verify-backend-boundary.js
+
+      - name: Backend tests
+        run: php server/tests/run.php
+
+  backend-db-mariadb:
+    name: ${{ matrix.check }}
+    needs: changes
+    # Runs unless the selector job SUCCEEDED and answered exactly 'false'. A failed selector (even one that wrote
+    # run=false before failing), a cancelled or silent selector, or any other answer => RUN.
+    if: ${{ !cancelled() && !(needs.changes.result == 'success' && needs.changes.outputs.run == 'false') }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Official Docker Library images, each pinned by tag AND by the multi-arch index digest.
+          # Update deliberately: resolve the new digest, record it here, and review the MariaDB
+          # release notes.
+          # 10.11 LTS control: digest resolved from registry-1.docker.io on 2026-09-29
+          # (library/mariadb:10.11 = 10.11.19 = 10.11.19-jammy); server defaults left untouched
+          # (REPEATABLE-READ, innodb_snapshot_isolation OFF).
+          - check: backend-db (MariaDB 10.11.19)
+            image: mariadb:10.11.19@sha256:7f22313fc130a377a44999965bcb0a08dd5b21e8502824c1b864f792f9bc66ab
+            version: 10.11.19
+            global_isolation: REPEATABLE-READ
+            global_snapshot: 'OFF'
+            global_wait_timeout: '28800'
+          # 11.8 production target: digest resolved from registry-1.docker.io on 2026-11-27
+          # (library/mariadb:11.8.9 index). Its default innodb_snapshot_isolation is ON, as on
+          # Hostinger; the global isolation is set to READ-COMMITTED and the global wait_timeout
+          # to 20 s below, to match H-1 and the D-1 host observation.
+          - check: backend-db (MariaDB 11.8.9)
+            image: mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc
+            version: 11.8.9
+            global_isolation: READ-COMMITTED
+            global_snapshot: 'ON'
+            global_wait_timeout: '20'
+    services:
+      mariadb:
+        image: ${{ matrix.image }}
+        env:
+          # Disposable CI-only values for a throw-away container; not secrets, never reused.
+          MARIADB_ROOT_PASSWORD: ci-only-root-not-a-secret
+          MARIADB_DATABASE: tamos_test
+          MARIADB_USER: tamos_ci
+          MARIADB_PASSWORD: ci-only-not-a-secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+    env:
+      TAMOS_DB_TESTS: '1'
+      TAMOS_TEST_DB_HOST: 127.0.0.1
+      TAMOS_TEST_DB_PORT: '3306'
+      TAMOS_TEST_DB_NAME: tamos_test
+      TAMOS_TEST_DB_USER: tamos_ci
+      TAMOS_TEST_DB_PASS: ci-only-not-a-secret
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The step NAME carries the tree this job tests; a later push to main may skip the suite only if both
+      # database jobs of a successful PR run show the pushed commit's exact tree here (tools/ci-select.js).
+      - name: Tested tree ${{ needs.changes.outputs.tree || 'unrecorded' }}
+        env:
+          RECORDED: ${{ needs.changes.outputs.tree }}
+        run: |
+          actual=$(git rev-parse 'HEAD^{tree}')
+          echo "testing tree $actual"
+          if [ -n "$RECORDED" ] && [ "$RECORDED" != "$actual" ]; then
+            echo "::error::checkout tree $actual differs from the recorded tree $RECORDED"; exit 1
+          fi
+
+      - name: Require the runner's PHP to be 8.3.x with pdo_mysql
+        run: |
+          php -v
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3 ? 0 : 1);' || {
+            echo "::error::Runner PHP is not 8.3.x. Stop: adding a PHP setup action needs owner approval (CLAUDE.md §20)."
+            exit 1
+          }
+          php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);' || {
+            echo "::error::Runner PHP has no pdo_mysql. Stop: changing the PHP toolchain needs owner approval."
+            exit 1
+          }
+
+      # AWP-01 B-3: the B1 observer reads information_schema.INNODB_TRX, which needs the global
+      # PROCESS privilege. It is granted only inside this job's throw-away service container and
+      # disappears with it. Root authenticates with the container's own MARIADB_ROOT_PASSWORD,
+      # read inside the container (never on a command line or in this log); no new credential.
+      - name: Grant the B1 observer PROCESS inside the throw-away MariaDB container (test-only)
+        shell: bash
+        env:
+          SERVICE_ID: ${{ job.services.mariadb.id }}
+        run: |
+          set -euo pipefail
+          root_sql() { docker exec -i "$SERVICE_ID" sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --batch --skip-column-names'; }
+          hosts=$(echo "SELECT host FROM mysql.user WHERE user = '$TAMOS_TEST_DB_USER' ORDER BY host;" | root_sql)
+          if [ "$hosts" != "%" ]; then
+            echo "::error::Expected exactly one test account $TAMOS_TEST_DB_USER@%, found: [$hosts]. Not granting."
+            exit 1
+          fi
+          echo "GRANT PROCESS ON *.* TO '$TAMOS_TEST_DB_USER'@'%';" | root_sql
+          echo "SHOW GRANTS FOR '$TAMOS_TEST_DB_USER'@'%';" | root_sql | sed -E 's/PASSWORD .*/PASSWORD <hash>/'
+
+      # GO-1: reproduce the observed Hostinger server defaults inside this job's throw-away
+      # container only (SET GLOBAL applies to connections opened afterwards), then refuse to run
+      # the suite unless the server is the pinned version with exactly those globals.
+      - name: Apply and check the server defaults for MariaDB ${{ matrix.version }} (test-only)
+        shell: bash
+        env:
+          SERVICE_ID: ${{ job.services.mariadb.id }}
+          EXPECT_VERSION: ${{ matrix.version }}
+          EXPECT_ISOLATION: ${{ matrix.global_isolation }}
+          EXPECT_SNAPSHOT: ${{ matrix.global_snapshot }}
+          EXPECT_WAIT: ${{ matrix.global_wait_timeout }}
+        run: |
+          set -euo pipefail
+          root_sql() { docker exec -i "$SERVICE_ID" sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot --batch --skip-column-names'; }
+          if [ "$EXPECT_ISOLATION" = "READ-COMMITTED" ]; then
+            echo "SET GLOBAL TRANSACTION ISOLATION LEVEL READ COMMITTED;" | root_sql
+          fi
+          if [ "$EXPECT_WAIT" = "20" ]; then
+            echo "SET GLOBAL wait_timeout = 20;" | root_sql
+          fi
+          got=$(root_sql <<'SQL'
+          SELECT CONCAT_WS('|', VERSION(),
+            (SELECT GROUP_CONCAT(DISTINCT VARIABLE_VALUE) FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME IN ('TX_ISOLATION', 'TRANSACTION_ISOLATION')),
+            (SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME = 'INNODB_SNAPSHOT_ISOLATION'),
+            (SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_VARIABLES WHERE VARIABLE_NAME = 'WAIT_TIMEOUT'));
+          SQL
+          )
+          echo "server globals: $got"
+          case "$got" in
+            "$EXPECT_VERSION"-MariaDB*"|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT|$EXPECT_WAIT") ;;
+            *) echo "::error::Expected $EXPECT_VERSION|$EXPECT_ISOLATION|$EXPECT_SNAPSHOT|$EXPECT_WAIT, got [$got]. Not running the suite."; exit 1 ;;
+          esac
+
+      # The application's own DatabaseConfig::connect() — the production code path, under the CI
+      # test account — must pin REPEATABLE-READ and innodb_snapshot_isolation OFF on fresh
+      # connections despite those globals.
+      - name: Verify the application connection's effective session settings
+        shell: bash
+        run: |
+          php <<'PHP'
+          <?php
+          require 'server/src/bootstrap.php';
+          $cfg = TamOs\Data\DatabaseConfig::fromArray(['host' => getenv('TAMOS_TEST_DB_HOST'), 'port' => (int) getenv('TAMOS_TEST_DB_PORT'),
+              'name' => getenv('TAMOS_TEST_DB_NAME'), 'user' => getenv('TAMOS_TEST_DB_USER'), 'pass' => getenv('TAMOS_TEST_DB_PASS')]);
+          for ($i = 1; $i <= 2; $i++) {
+              $s = $cfg->connect()->prepare("SELECT CURRENT_USER() AS account, VARIABLE_NAME AS name, VARIABLE_VALUE AS value FROM information_schema.SESSION_VARIABLES
+                  WHERE VARIABLE_NAME IN ('TX_ISOLATION', 'TRANSACTION_ISOLATION', 'INNODB_SNAPSHOT_ISOLATION', 'TIME_ZONE', 'WAIT_TIMEOUT') ORDER BY VARIABLE_NAME");
+              $s->execute();
+              $rows = $s->fetchAll();
+              $session = array_column($rows, 'value', 'name');
+              echo "fresh connection $i (", $rows[0]['account'] ?? '?', "): ", json_encode($session), "\n";
+              $isolation = array_unique(array_values(array_intersect_key($session, ['TX_ISOLATION' => 1, 'TRANSACTION_ISOLATION' => 1])));
+              if ($isolation !== ['REPEATABLE-READ'] || ($session['INNODB_SNAPSHOT_ISOLATION'] ?? null) !== 'OFF' || ($session['TIME_ZONE'] ?? null) !== '+00:00' || ($session['WAIT_TIMEOUT'] ?? null) !== '120') {
+                  fwrite(STDERR, "::error::session settings are not pinned\n");
+                  exit(1);
+              }
+          }
+          PHP
+
+      - name: Verify the test account itself can read INNODB_TRX (the B1 observer connection)
+        run: |
+          php -r '
+            $pdo = new PDO("mysql:host=" . getenv("TAMOS_TEST_DB_HOST") . ";port=" . getenv("TAMOS_TEST_DB_PORT") . ";dbname=" . getenv("TAMOS_TEST_DB_NAME"),
+                getenv("TAMOS_TEST_DB_USER"), getenv("TAMOS_TEST_DB_PASS"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $grants = implode("\n", $pdo->query("SHOW GRANTS FOR CURRENT_USER()")->fetchAll(PDO::FETCH_COLUMN));
+            $pdo->query("SELECT COUNT(*) FROM information_schema.INNODB_TRX")->fetchColumn();
+            if (!str_contains($grants, "GRANT PROCESS ON *.*")) { fwrite(STDERR, "PROCESS not granted\n"); exit(1); }
+            echo "observer: ", $pdo->query("SELECT CURRENT_USER()")->fetchColumn(), " has PROCESS; INNODB_TRX readable\n";
+          '
+
+      - name: Backend tests including the database suite
+        shell: bash
+        env:
+          # AWP-01 B1: the commit-fault proxy retains its result.json here (outside the checkout).
+          TAMOS_B1_EVIDENCE_DIR: ${{ runner.temp }}/b1-evidence
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/backend-db"
+          php server/tests/run.php --require-db 2>&1 | tee "$RUNNER_TEMP/backend-db/backend-tests.log"
+
+      # On failure only: the test log, every retained B1 result.json and its .sha256 sidecar.
+      # Fabricated fixtures only; the CI passwords above are disposable and not secrets.
+      - name: Upload backend-db failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-db-evidence-${{ matrix.version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/backend-db/backend-tests.log
+            ${{ runner.temp }}/b1-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # The required check. Always runs (also after a cancellation, so a cancelled run can never leave a skipped — and
+  # therefore passing — required check behind); it decides from the selector's result and the database jobs'
+  # combined result, and (G-CI1R) never trusts that summary alone: on success it reads this run attempt's own job
+  # records (read-only) and requires both MariaDB jobs to have run the database suite on this job's checkout tree.
+  backend-db:
+    name: backend-db
+    needs: [changes, backend-db-mariadb]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require a verified skip or both MariaDB jobs passed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SELECTOR_RESULT: ${{ needs.changes.result }}
+          SELECTOR_RUN: ${{ needs.changes.outputs.run }}
+          DB_RESULT: ${{ needs.backend-db-mariadb.result }}
+        run: node tools/ci-select.js --gate

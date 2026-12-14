@@ -1,0 +1,261 @@
+{
+  "format": "tam-os-package/1",
+  "appVersion": "3.0.0",
+  "appReleaseName": "Core SESSION Foundation",
+  "schemaVersion": 6,
+  "actions": 24,
+  "entry": "index.html",
+  "packageDigest": "ed6ae0ba077e8e46a11ae4b75244f004e34cd70fa91358c0ccc51b966f960b38",
+  "zip": {
+    "name": "tam-os-v3.0.0-package.zip",
+    "bytes": 2462214,
+    "sha256": "992bd77ee8b705cdb053dbc0691dee5a935c040179c1dc3e2446086568462c4e"
+  },
+  "files": [
+    {
+      "path": "assets/fonts/Inter-OFL.txt",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+    },
+    {
+      "path": "assets/fonts/JetBrainsMono-OFL.txt",
+      "bytes": 4399,
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+    },
+    {
+      "path": "assets/fonts/Sora-OFL.txt",
+      "bytes": 4385,
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299"
+    },
+    {
+      "path": "assets/fonts/SourceSerif4-OFL.txt",
+      "bytes": 4400,
+      "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9"
+    },
+    {
+      "path": "css/base.css",
+      "bytes": 1619,
+      "sha256": "61ac3a334b86b6aa5ad923240f60e0e077f3f9b87aa8d0f6398ce74e6fed2e7c"
+    },
+    {
+      "path": "css/charts.css",
+      "bytes": 1742,
+      "sha256": "a8730e0a13579cf0b8dececa7f14a7c8fd8bdfceb705be3d60ae841e177d3e11"
+    },
+    {
+      "path": "css/components.css",
+      "bytes": 37235,
+      "sha256": "0df06d5b23610e7d8dcf960b3e2c27d07989a689fd2df03aad37688ad1f2d334"
+    },
+    {
+      "path": "css/fonts.css",
+      "bytes": 517964,
+      "sha256": "f82c2b2a13ecc4f93d7c777a0d1910d8cf3020712a3241ee55529142d0621dad"
+    },
+    {
+      "path": "css/shell.css",
+      "bytes": 15562,
+      "sha256": "f05336695b019f6b5719f7ebc1850ee67539ae8776eb86752f8b932eae3f4e58"
+    },
+    {
+      "path": "css/tokens.css",
+      "bytes": 5084,
+      "sha256": "041f9b42219200def7f730e47204d025f1168520e8acb8bee666d0bade15f739"
+    },
+    {
+      "path": "index.html",
+      "bytes": 7362,
+      "sha256": "826dba2b8db7142336ce280c6e2180eae3e7d2077a25219e770af5f3f075e7a4"
+    },
+    {
+      "path": "js/boot/theme-boot.js",
+      "bytes": 3257,
+      "sha256": "87e7efb9a27f3c2799e1b2a104add8aa1ec97ba1782ddfbbcb8d6dbbfaee370b"
+    },
+    {
+      "path": "js/core/app-bootstrap.js",
+      "bytes": 897,
+      "sha256": "76d26c43b25facf3d1f2d8cf523eda0f523c2ebc96ebe84aca0109702efc720d"
+    },
+    {
+      "path": "js/core/audit-api.js",
+      "bytes": 12775,
+      "sha256": "0e74ceb4cb0965ca64cd586977183ff9e99b1bf7fd6c1f976d9a5848fa2cc1fa"
+    },
+    {
+      "path": "js/core/auth-boot.js",
+      "bytes": 21424,
+      "sha256": "9e0e1edb4adb8029bdf19b21b19361461e71af17171bfd1cbba124cb89573089"
+    },
+    {
+      "path": "js/core/auth-flow.js",
+      "bytes": 10432,
+      "sha256": "9c0ca6970628357306b1684fde2a0c6d74e1862da432c82dfb48ebd9e0ad1e12"
+    },
+    {
+      "path": "js/core/constants.js",
+      "bytes": 19213,
+      "sha256": "3372fa7c33bf6b8c297506fbfa72f4ad5df42784b39bf26918e6afce1a74300e"
+    },
+    {
+      "path": "js/core/employee-api.js",
+      "bytes": 17784,
+      "sha256": "d5a304378f750ff1645fad4f27b7f38d7e625a1f28652e0f5f31824b9c02d194"
+    },
+    {
+      "path": "js/core/identity.js",
+      "bytes": 8024,
+      "sha256": "1b5adccf03a3c6ce35fb91d0cc296c74240d68b12efa2d1d976e007a265befb5"
+    },
+    {
+      "path": "js/core/overtime-api.js",
+      "bytes": 22737,
+      "sha256": "bc68362994c4b45c92afddbeb9784bda1d8702f3035e555f8f960ca41b189275"
+    },
+    {
+      "path": "js/core/payroll-api.js",
+      "bytes": 50612,
+      "sha256": "355dbfa7fa9a4837627830c61ce60cf7b898d49b9c62ab3283699da94a172a9f"
+    },
+    {
+      "path": "js/core/request-api.js",
+      "bytes": 25157,
+      "sha256": "69c2241f8d4f43bedb556547aad80edc16cf8affc63a969832570bb40b0816aa"
+    },
+    {
+      "path": "js/core/session-audit.js",
+      "bytes": 14040,
+      "sha256": "4e2035749e0b0844d07f32002d80e8e744f9296b2bafb3b169791f92714e0fc6"
+    },
+    {
+      "path": "js/core/session-batch.js",
+      "bytes": 31228,
+      "sha256": "7f78736d8979cf8c004af70ae12c91eb1e0dfbd840c9fea84ccbcf6136558326"
+    },
+    {
+      "path": "js/core/session-csv.js",
+      "bytes": 4396,
+      "sha256": "fa0dbac138e4182225eea7c818e58d7ed9956583da879c0bb4208ec0199f3926"
+    },
+    {
+      "path": "js/core/session-employee.js",
+      "bytes": 28501,
+      "sha256": "c5916659507188ab52d52fd63de23baba3d75644e87539024ac0d1c9436e487e"
+    },
+    {
+      "path": "js/core/session-home.js",
+      "bytes": 4806,
+      "sha256": "0082a12cdfae4b09281cf2693ef90bc0bd7edc15d45f9c347d913db819539ec2"
+    },
+    {
+      "path": "js/core/session-identity.js",
+      "bytes": 6221,
+      "sha256": "c9af2fa0bb9fb5dbe5c3032114029a29bbb482b232e00d39e9213797aca0a554"
+    },
+    {
+      "path": "js/core/session-ledger.js",
+      "bytes": 21694,
+      "sha256": "bcedebca93f8e5ed8153b02ab7989adc9f6c976f721b5f4be1cfc28c36a1df4d"
+    },
+    {
+      "path": "js/core/session-overtime-batch.js",
+      "bytes": 21530,
+      "sha256": "a0976ea17c4367cc8df9c52ff8fe29eb6d7dfd3f773459eb869660b201e02d33"
+    },
+    {
+      "path": "js/core/session-overtime.js",
+      "bytes": 40714,
+      "sha256": "b0df46967df18012b9adb0267725cf8e73af6e5a7dde3bf0923c5f6eb4c248ed"
+    },
+    {
+      "path": "js/core/session-payments.js",
+      "bytes": 21806,
+      "sha256": "69c39211d23959331c0a4fbce9eace148131ab1c5a51aaa6db558fe3fafcbe8f"
+    },
+    {
+      "path": "js/core/session-payroll.js",
+      "bytes": 92760,
+      "sha256": "a84940c78f7337d0a235027cd0ea244d218315d4227c8f67f0ee6bf5af51cacd"
+    },
+    {
+      "path": "js/core/session-requests.js",
+      "bytes": 30865,
+      "sha256": "93c8b903c1eb4177cac9fc7a6607a8ab16e79c9f1a84a249828dfc9428e96544"
+    },
+    {
+      "path": "js/core/transaction-api.js",
+      "bytes": 18508,
+      "sha256": "7d6db4ef7440c967113fc1e65249129c8f412064933f66a4e1fb479af0675675"
+    },
+    {
+      "path": "js/core/utils.js",
+      "bytes": 8803,
+      "sha256": "8abcea06dbd54339dde4d91848f3944d31c6da774d78165550222b26d0fc93be"
+    },
+    {
+      "path": "js/transport/api-client.js",
+      "bytes": 15097,
+      "sha256": "a564e35ec50b55ef8b648903b440f5558ca4f967197e797373919ea6973c7d2e"
+    },
+    {
+      "path": "js/ui/auth-view.js",
+      "bytes": 16625,
+      "sha256": "ac0a234007d0af1dbbd87136575ebca65c67ec5dcc27ad52548596ada171aaec"
+    },
+    {
+      "path": "js/ui/session-audit-view.js",
+      "bytes": 17037,
+      "sha256": "3d5fd0ba4b4d7d76959083cfd1dc53133593bb05155fd9cf7d63e794326718ec"
+    },
+    {
+      "path": "js/ui/session-batch-view.js",
+      "bytes": 8038,
+      "sha256": "60b9fc44518c43dce09c035fb5e083af7fbee306b0668e97fd9a214818907061"
+    },
+    {
+      "path": "js/ui/session-ledger-view.js",
+      "bytes": 34002,
+      "sha256": "0bfae256a7d660105341cad8a987917a8561ed5a3904fed62bc05f48ccc9d0ff"
+    },
+    {
+      "path": "js/ui/session-overtime-view.js",
+      "bytes": 51866,
+      "sha256": "acd1627b19dd3df479e5cf88e6a0908f5e165ebe2591b10764a97cb3a4071020"
+    },
+    {
+      "path": "js/ui/session-payments-view.js",
+      "bytes": 9773,
+      "sha256": "09cd7458a571ab33742f8456c117be021612c0183e5ce8ef0ff173d243e7baac"
+    },
+    {
+      "path": "js/ui/session-payroll-view.js",
+      "bytes": 106496,
+      "sha256": "28784b0bad608df7b615b116cba8141e360d872026f158ed36e450396b2d2e48"
+    },
+    {
+      "path": "js/ui/session-requests-view.js",
+      "bytes": 38448,
+      "sha256": "16568bcaa87f99fae12e579550e40c160bc733d2730e60298dbb14b6f88ecf0c"
+    },
+    {
+      "path": "js/ui/session-workspace-view.js",
+      "bytes": 114005,
+      "sha256": "084879a888b0f524bf4e702d9dfb1241533dc710da58f23f8ada78727782dcfd"
+    },
+    {
+      "path": "js/ui/shell-core.js",
+      "bytes": 9390,
+      "sha256": "a29757fb6301a639a9f4fa3c49d94c6d6c4b2097868611a5547800fa33d1180b"
+    },
+    {
+      "path": "vendor/sheetjs/LICENSE",
+      "bytes": 11355,
+      "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64"
+    },
+    {
+      "path": "vendor/sheetjs/xlsx.full.min.js",
+      "bytes": 881727,
+      "sha256": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "format": "tamos-vendored-inventory/1",
+  "purpose": "R-2: every third-party file vendored into the repository, with its digest, licence and known advisories. Dependabot cannot see vendored files; tools/security/check-vendored-inventory.js (run by verify-build) keeps this list complete and exact, and tools/security/watchlist-check.js compares it with the GitHub Advisory Database.",
+  "reviewed": "2026-12-04",
+  "nextReview": "2027-01-04",
+  "entries": [
+    {
+      "id": "sheetjs",
+      "name": "SheetJS Community Edition (xlsx)",
+      "version": "0.18.5",
+      "licence": "Apache-2.0",
+      "upstream": "https://sheetjs.com (fixed releases are published on the SheetJS CDN only, not on npm)",
+      "advisoryEcosystem": "npm",
+      "advisoryPackage": "xlsx",
+      "files": [
+        { "path": "vendor/sheetjs/xlsx.full.min.js", "sha256": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99" },
+        { "path": "vendor/sheetjs/LICENSE", "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64" }
+      ],
+      "shippedIn": ["v2.11.0 LOCAL single file", "v3.0.0 SESSION package"],
+      "advisories": [
+        {
+          "id": "GHSA-4r6h-8v6p-xvw6",
+          "cve": "CVE-2023-30533",
+          "summary": "Prototype pollution when reading a crafted file",
+          "upstreamSeverity": "high",
+          "fixedIn": "0.19.3 (SheetJS CDN)",
+          "status": "open",
+          "reachability": {
+            "SESSION": "unreachable: no SESSION package module references XLSX, a file input or a file reader (verified 2026-12-04; guarded by check-vendored-inventory.js)",
+            "LOCAL": "reachable: js/import/parser.js calls XLSX.read on a spreadsheet the user selects"
+          },
+          "interimControl": "SECURITY.md warns v2.11.0 users to import only spreadsheets they created or fully trust",
+          "plannedFix": "security patch proposal: remove SheetJS from the future SESSION distribution; upgrade the LOCAL line to a verified patched official build if that line remains supported"
+        },
+        {
+          "id": "GHSA-5pgg-2g8v-p4x9",
+          "cve": "CVE-2024-22363",
+          "summary": "Regular expression denial of service (ReDoS)",
+          "upstreamSeverity": "high",
+          "fixedIn": "0.20.2 (SheetJS CDN)",
+          "status": "open",
+          "reachability": {
+            "SESSION": "unreachable (as above)",
+            "LOCAL": "reachable through spreadsheet import (as above)"
+          },
+          "interimControl": "as above",
+          "plannedFix": "as above"
+        }
+      ]
+    },
+    {
+      "id": "font-inter",
+      "name": "Inter",
+      "version": "subset woff2, upstream version not recorded",
+      "licence": "OFL-1.1",
+      "upstream": "https://github.com/rsms/inter",
+      "advisoryEcosystem": null,
+      "files": [
+        { "path": "assets/fonts/inter-400.woff2", "sha256": "71f74f5207ce5b8011c6d88ff64ab4e4f8167f66d86c7f7eb3eee0db68414e4c" },
+        { "path": "assets/fonts/inter-500.woff2", "sha256": "bb61f80c1bc33562d8ffe405c19e95ac85fcdf523b1be0959ff7017fb491d6d5" },
+        { "path": "assets/fonts/inter-600.woff2", "sha256": "1f67eea00e3159f9b4c5a973b8eb2290112544a420dfe72a3308b4a7486a737b" },
+        { "path": "assets/fonts/inter-700.woff2", "sha256": "3cc745e9cb214a1ffc2b3c94c81f4bee05a69dca00b734debab3237b6cb61be7" },
+        { "path": "assets/fonts/Inter-OFL.txt", "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57" }
+      ],
+      "shippedIn": ["v2.11.0 LOCAL single file", "v3.0.0 SESSION package"],
+      "advisories": []
+    },
+    {
+      "id": "font-jetbrainsmono",
+      "name": "JetBrains Mono",
+      "version": "subset woff2, upstream version not recorded",
+      "licence": "OFL-1.1",
+      "upstream": "https://github.com/JetBrains/JetBrainsMono",
+      "advisoryEcosystem": null,
+      "files": [
+        { "path": "assets/fonts/jetbrainsmono-400.woff2", "sha256": "835bfb788a430f77f778801da1634eb7a6f55b1b16414364ae86fc1decbc0366" },
+        { "path": "assets/fonts/jetbrainsmono-600.woff2", "sha256": "e62c88f32febfed775aede5a705b7bc8d67cde411369c70e494f31ada0b20df8" },
+        { "path": "assets/fonts/JetBrainsMono-OFL.txt", "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d" }
+      ],
+      "shippedIn": ["v2.11.0 LOCAL single file", "v3.0.0 SESSION package"],
+      "advisories": []
+    },
+    {
+      "id": "font-sora",
+      "name": "Sora",
+      "version": "subset woff2, upstream version not recorded",
+      "licence": "OFL-1.1",
+      "upstream": "https://github.com/sora-xor/sora-font",
+      "advisoryEcosystem": null,
+      "files": [
+        { "path": "assets/fonts/sora-600.woff2", "sha256": "878a76e48b66c6e289b341875af20ed505d785f1c2acc6600bc406f291d9e565" },
+        { "path": "assets/fonts/Sora-OFL.txt", "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299" }
+      ],
+      "shippedIn": ["v2.11.0 LOCAL single file", "v3.0.0 SESSION package"],
+      "advisories": []
+    },
+    {
+      "id": "font-sourceserif4",
+      "name": "Source Serif 4",
+      "version": "subset woff2, upstream version not recorded",
+      "licence": "OFL-1.1",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "advisoryEcosystem": null,
+      "files": [
+        { "path": "assets/fonts/sourceserif4-600.woff2", "sha256": "09664edf7461431b0bb507a5b1231398add5d11a78fa4348a8260097c658e2ba" },
+        { "path": "assets/fonts/SourceSerif4-OFL.txt", "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9" }
+      ],
+      "shippedIn": ["v2.11.0 LOCAL single file", "v3.0.0 SESSION package"],
+      "advisories": []
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# TAM Intelligence OS — code ownership
+# @noryune owns the repository. The last matching pattern wins, so the catch-all
+# below is reinforced by explicit rules for the highest-risk areas.
+
+# Everything (source, docs, artifacts) defaults to the repository owner.
+*                       @noryune
+
+# Application source
+/index.html             @noryune
+/js/                    @noryune
+/css/                   @noryune
+
+# Build / verify tooling (single source of truth for load order + version)
+/tools/                 @noryune
+
+# GitHub automation and governance
+/.github/               @noryune
+/.github/workflows/     @noryune
+
+# Security & governance files
+/SECURITY.md            @noryune
+/LICENSE                @noryune
+/PROPRIETARY-LICENSE-NOTICE.md  @noryune
+/CONTRIBUTING.md        @noryune
+
+# Documentation
+/docs/                  @noryune
+/*.md                   @noryune
+
+# Historical single-file releases + Distribution-1 package manifest
+/dist/                  @noryune
+
+# Vendored third-party runtime (Distribution-1)
+/vendor/                @noryune
+/server/                @noryune

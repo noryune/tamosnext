@@ -1,0 +1,7 @@
+#!/bin/sh
+# TAM OS — local push guard (compensating control; GitHub Free private has no server-side protection).
+#
+# Tracked hook, activated per clone by `node tools/install-hooks.js`. Policy lives in tools/security/hook-pre-push.js:
+# no push to main, no force-push, no branch or tag deletion, no tag move; a NEW annotated vX.Y.Z tag on main only
+# with TAMOS_NEW_TAG_GO=<that tag>. LIMITATION: bypassed by `git push --no-verify`, the web UI and the API.
+exec node tools/security/hook-pre-push.js "$1"
