@@ -715,6 +715,9 @@ test('09 Keyboard: sidebar activation by Enter keeps focus on a live control', a
 
 test('10 CEO sign-out ends the session', async () => {
   const page = ceo.page;
+  // Sign out lives in the sidebar profile menu (Owner GO 2026-12-01): open it, then use the visible button.
+  await page.click('#swProfileBtn');
+  await expect(page.locator('#swProfileMenu')).toBeVisible();
   await page.click('#authSignOutBtn');
   await expect(page.locator('#authSignInForm')).toBeVisible();
   expect((await probe(ceo, 'GET', '/api/auth/me', 401)).status, 'the old cookie no longer authenticates').toBe(401);
@@ -793,6 +796,9 @@ test('12 Employee: keyboard sign-in, own data only, peer and CEO-only actions re
     body: { financeRequestId: own.id, expectedVersion: own.version, expectedAmount: own.amount, financialPost: 'GA' } });
   expect([approve.status, approve.code], 'CEO-only approval of the own request with valid CSRF').toEqual([403, 'forbidden']);
 
+  // Sign out lives in the sidebar profile menu (Owner GO 2026-12-01): open it, then use the visible button.
+  await page.click('#swProfileBtn');
+  await expect(page.locator('#swProfileMenu')).toBeVisible();
   await page.click('#authSignOutBtn');
   await expect(page.locator('#authSignInForm')).toBeVisible();
   expect((await probe(t, 'GET', '/api/auth/me', 401)).status).toBe(401);
