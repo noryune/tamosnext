@@ -26,6 +26,7 @@ Values describe this reviewed baseline, not automatically discovered production 
 | published-state | PUBLISHED-LATEST |
 | candidate-state | PUBLISHED-PRERELEASE |
 | session-readiness | NOT-PRODUCTION-READY |
+| operational-state | OWNER-REPORTED-PRODUCTION |
 | ENG-C1 | BLOCKED |
 | release-v3.0.0 | HOLD |
 | Gate-D | HOLD |
@@ -39,6 +40,9 @@ decision D-2 below. Gate D and Gate R HOLD also match earlier AI_CONTEXT records
 and Hostinger have no earlier repository record and are first recorded here.
 Changing a value requires evidence, review and any applicable separate authorization; green CI does
 not clear a gate. The verifier is not a production monitor.
+`operational-state` OWNER-REPORTED-PRODUCTION records the Owner-reported v3.0.0 production deployment of
+2026-12-15 (see *Operational status* below). It is an Owner report, not independently verified evidence, and it changes
+no gate value: session-readiness and every gate key keep their recorded values.
 `candidate-state` PUBLISHED-PRERELEASE records the v3.0.0 software pre-release of 3 December 2026 (see below).
 `published-version` 2.11.0 / PUBLISHED-LATEST still names the Latest stable release. A published pre-release
 clears no gate: release-v3.0.0 stays HOLD as the production release gate (promotion to Latest, installation and

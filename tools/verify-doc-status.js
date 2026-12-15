@@ -83,7 +83,7 @@ function assertions(src, meta, mode) {
     repository: 'noryune/tamosnext', 'source-version': meta.version,
     'source-auth-mode': mode, 'published-version': '2.11.0',
     'published-state': 'PUBLISHED-LATEST', 'candidate-state': 'PUBLISHED-PRERELEASE',
-    'session-readiness': 'NOT-PRODUCTION-READY', 'ENG-C1': 'BLOCKED',
+    'session-readiness': 'NOT-PRODUCTION-READY', 'operational-state': 'OWNER-REPORTED-PRODUCTION', 'ENG-C1': 'BLOCKED',
     'release-v3.0.0': 'HOLD', 'Gate-D': 'HOLD', 'Gate-R': 'HOLD', Hostinger: 'NO-GO',
   };
   return [
