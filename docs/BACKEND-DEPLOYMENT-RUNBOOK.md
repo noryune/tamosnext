@@ -7,6 +7,11 @@
 | **Governing records** | [ADR-0004](03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md), [SDR-0002](security/SDR-0002-php-mariadb-security-architecture.md) (§13–§19, §22), [SDR-0003](security/SDR-0003-governed-mail-transport.md), [SDR-0006](security/SDR-0006-hostinger-account-access-risk-exception.md), [SDR-0007](security/SDR-0007-recovery-mailbox-two-factor-exception.md), [`DEPLOYMENT.md`](DEPLOYMENT.md) §8 |
 | **Header source of truth** | [`tools/package-headers.js`](../tools/package-headers.js), rendered for the host by [`tools/hostinger-htaccess.js`](../tools/hostinger-htaccess.js) |
 
+**Status update (2026-12-15).** The Owner reports v3.0.0 installed in production with the Owner installation guide
+([`tools/deployment/PANDUAN-INSTALASI.md`](../tools/deployment/PANDUAN-INSTALASI.md)) and the private installation
+package; this runbook was written for a staging-first deployment and stays the reference for the controls it lists.
+Section 9 items are not evidenced in this repository. Current status: [`STATUS.md`](STATUS.md).
+
 Where this runbook and an SDR could be read differently, the SDR governs. Nothing here relaxes a control:
 it only says how each control is met on the host and what evidence proves it.
 

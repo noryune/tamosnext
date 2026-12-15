@@ -4,6 +4,10 @@ DOC-01-R2 proposed status record, 2026-11-09 (Asia/Jakarta), incorporating Owner
 Baseline refreshed 2026-11-19 after Finance Phase 2 and UX-1 merged (PRs #94–#96); the D-2 decisions are unchanged.
 Source baseline snapshot: main at f206f6b5328dab2963b3bcc05510d1ac28025433, observed read-only on 2026-11-19
 (previous snapshot: ec3cf40e53a3203a59babf3e6e8c83e252a933ae, 2026-11-14).
+Documentation refresh 2026-12-15 (Asia/Jakarta): repository baseline `noryune/tamosnext` main
+`ea9610566006d29b3f4ac4d6a5419b498e982594`; application baseline `8671925` (the clean-slate root commit, whose
+runtime files are identical to `ea96105`). Browser QA on that baseline passed 13 of 13 checks
+([run 49262848103](https://github.com/noryune/tamosnext/actions/runs/49262848103)).
 This is a dated snapshot, not a permanently current commit; later commits to main do not update it.
 This file centralizes current status; it does not supersede accepted technical/security decisions
 or authorize work. Detailed historical wording stays in its original records.
@@ -48,6 +52,33 @@ these restrictions only. It does not authorize a release, tag, deployment, host 
 and it accepts no residual risk. D-2 is a new Owner confirmation, distinct from the historical Gate D/R
 records, and adds no technical evidence.
 
+## Operational status (Owner-reported, 2026-12-15)
+
+The Owner reports that v3.0.0 has been deployed to production, that the CEO signed in there, and that the
+initial operational checks succeeded, including a backup and a restore. These are **Owner-reported results**. The repository holds no independent
+evidence of them: no deployed-build digest, host header probe, production smoke-test record or backup and restore
+evidence is recorded here, and none is published here (private infrastructure details and evidence stay in the
+private company layer, [DEPLOYMENT section 1](DEPLOYMENT.md)).
+
+Formal reconciliation of operational evidence is a separate workstream. The report does not change the Status contract. Its gate values are the last documented Owner decisions (D-2) and
+stay as recorded until the Owner rules on them with evidence; a deployment is not a gate closure, a security
+clearance or a stable release. GitHub publication is separate from deployment: v2.11.0 remains the Latest stable
+release and v3.0.0 remains a pre-release, both in `noryune/TAMOS`; `noryune/tamosnext` has no tags or Releases.
+
+| Item | State | Basis |
+|---|---|---|
+| v3.0.0 production deployment | Reported complete | Owner report, 2026-12-15 |
+| CEO sign-in in production | Reported successful | Owner report, 2026-12-15 |
+| Initial operational checks, including backup and restore | Reported successful | Owner report, 2026-12-15 |
+| Deployed build equals the accepted installation package | Not recorded in this repository | — |
+| Formal operational acceptance | Not recorded | — |
+| Formal backup and restore evidence (E7) | Not reconciled; separate workstream | [DEPLOYMENT section 8](DEPLOYMENT.md) |
+| E12 external security review | OPEN | Last recorded state |
+| GitHub publication | v2.11.0 Latest; v3.0.0 pre-release | `noryune/TAMOS` Releases |
+
+The current period is **operational stabilization**: application development and repository maintenance are frozen
+(Owner, 2026-12-14). Only separately authorized work proceeds; this documentation refresh is one such workstream.
+
 ## Repository identity (2026-12-04)
 
 On 4 December 2026 the Owner renamed the repository from `fanoryu/TAM-OS-Next` to `fanoryu/TAMOS` and made it
@@ -59,6 +90,12 @@ On 14 December 2026 `fanoryu/TAMOS` became `noryune/TAMOS`, and development move
 `noryune/tamosnext`, a clean-slate snapshot of `noryune/TAMOS` main `05dbf1a` without the earlier Git history.
 `noryune/TAMOS` keeps that history, the tags and the Releases (v2.11.0 Latest, v3.0.0 pre-release) unchanged.
 The snapshot changed no gate, release, package or runtime behaviour.
+
+The 2026-12-04 statement above about the private repository's missing rulesets and scanning describes
+`fanoryu/TAMOS` at that date. `noryune/tamosnext` is public and enforces a `main` ruleset (pull request, merge
+commit, six required checks) and a release-tag ruleset; it runs CodeQL, GitHub secret scanning with push protection
+and Dependabot alerts and updates, and allows only GitHub-owned, SHA-pinned actions. The repository controls are
+listed in [SECURITY.md](../SECURITY.md) and [tools/security](../tools/security/README.md).
 
 ## v3.0.0 software pre-release (Owner GO, 2026-12-03)
 
@@ -74,9 +111,9 @@ HOLD and Hostinger stays NO-GO.
 |---|---|
 | Software pre-release | PUBLISHED (pre-release, not Latest) |
 | Installation package | VERIFIED |
-| Target-server readiness | UNVERIFIED |
-| Owner installation | PENDING |
-| Operational acceptance | PENDING |
+| Target-server readiness | Not independently verified |
+| Owner installation | Reported complete by the Owner (2026-12-15) |
+| Operational acceptance | Initial checks reported successful; formal acceptance not recorded |
 | E12 external security review | OPEN |
 | Phase E (production cutover) | NO-GO |
 | Latest stable release | v2.11.0 |
@@ -84,10 +121,10 @@ HOLD and Hostinger stays NO-GO.
 ## Development baseline
 
 Published v2.11.0 — Identity Refresh is the historical LOCAL frontend baseline and the Latest stable release.
-Current main contains v3.0.0 Core SESSION Foundation, published as a software pre-release on 3 December 2026; it is
-not a production release and is not deployed. The canonical
+Current main contains v3.0.0 Core SESSION Foundation, published as a software pre-release on 3 December 2026. It is
+not a stable GitHub release; the Owner reports it deployed to production (see *Operational status* above). The canonical
 distribution for current source is the strict-CSP package built by [build-package.js](../tools/build-package.js),
-recorded in [package-manifest.json](../dist/package-manifest.json). Frozen single-file artifacts stay intact.
+recorded in [package-manifest.json](../dist/package-manifest.json) (49 files). Frozen single-file artifacts stay intact.
 
 ## Architecture
 
@@ -139,7 +176,8 @@ posting/payment actions nor the Phase 1 Financial Post transactions and report m
 has migrated; Phase 1 has no category-level reporting (PD-4). Phase 2 has no receipt attachments (P2-D7), no
 Finance/HR roles or maker-checker (the CEO-only control of PD-1 is a deferred production risk) and no
 category-level reporting. Refer to
-[release scope](../RELEASE_NOTES.md) and the [forward roadmap](01-roadmap/Milestone_Roadmap.md).
+[release scope](../RELEASE_NOTES.md) and the [forward roadmap](01-roadmap/Milestone_Roadmap.md). Full Feature Parity
+for these areas and Employee Contract Management in SESSION are future backlog: they are deferred and not authorized.
 CR-01 ([ADR-017](03-adr/ADR-017-CEO-Assigned-Financial-Post-for-Reimbursements.md), Accepted 2026-11-20) merged in
 PR #100: the CEO assigns a reimbursement's Financial Post at approval; migration 0042 is the schema head. CR-01 is
 part of the v3.0.0 software pre-release; it has no deployment authorization, and none of this changes the gate values above.
@@ -185,8 +223,9 @@ Gate D and Gate R are HOLD; Hostinger is NO-GO (Owner decision D-2, 2026-11-09; 
 No host access, staging deployment, production cutover or release is authorized.
 For v3.0.0 (software pre-release published 3 December 2026): installation package VERIFIED; target-server
 readiness UNVERIFIED; Owner-led installation PENDING; operational acceptance PENDING; E12 external security review
-OPEN; Phase E (production cutover) NO-GO. Publishing the pre-release passed no deployment gate. No installation or
-operational acceptance has taken place. See
+OPEN; Phase E (production cutover) NO-GO. Publishing the pre-release passed no deployment gate. Status update
+(2026-12-15): the Owner reports the production installation and initial checks complete (see *Operational status*);
+the gate values above are unchanged and no formal operational acceptance is recorded. See
 [DEPLOYMENT section 8](DEPLOYMENT.md) and the [backend runbook](BACKEND-DEPLOYMENT-RUNBOOK.md).
 
 Prior 2026-11-07 roadmap proposal reported D4 Windows OPEN, D5 B1 LIMITED PASS, SC4 OPEN and backend

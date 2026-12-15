@@ -93,6 +93,10 @@ The local hook only exists in clones that ran the installer, so **`verify-attrib
 line you cannot get around**: it inspects every commit in the pull request. Do not attempt to bypass
 either layer, and do not "fix" a rejection by rewording the checker — remove the trailer.
 
+**Check the current authorization state first.** Application development and repository maintenance are frozen
+unless the Owner has separately authorized the work ([`docs/STATUS.md`](docs/STATUS.md)). A freeze, a hold or an
+Owner-reported operational result is never a reason to infer permission.
+
 ## Where to look next
 
 - **What exists today:** [`docs/02-architecture/`](docs/02-architecture/README.md) and the root

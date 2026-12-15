@@ -3,6 +3,15 @@
 Current source/release/deployment state: [docs/STATUS.md](docs/STATUS.md). Versioned descriptions
 below retain their milestone context; the published LOCAL baseline is separate from SESSION source.
 
+**Active and retained architecture (2026-12-15).** The active application is **SESSION** (`AUTH_MODE` SESSION): the
+strict-CSP Distribution-1 package talks only to the same-origin PHP 8.3 API under `server/` over MariaDB
+([ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md)); the server derives identity,
+authorizes every write and holds the authoritative business records, and browser checks are UX only. The production
+package is SESSION-only ([ADR-0005](docs/03b-repository-adr/ADR-0005-session-only-production-package.md)). **LOCAL**
+(browser `localStorage`, trust-based "Acting as") is retained in source for the published v2.x line and for Phased
+Full Parity; it is not reachable in the SESSION shell, and its storage invariants stay guarded by the verifier. The
+Owner reports v3.0.0 deployed to production; see [docs/STATUS.md](docs/STATUS.md) for what is and is not verified.
+
 **Current published release:** **v2.11.0 — Identity Refresh** (**published, marked Latest** in
 `fanoryu/TAM-OS-Next`, annotated tag `v2.11.0` peeling to `04c1503d`). It carries the merged BRAND-1
 product-identity / offline-typography modernization; `APP_VERSION` **2.11.0**, `SCHEMA_VERSION` **6**,

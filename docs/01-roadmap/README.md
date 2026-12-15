@@ -32,6 +32,14 @@ the **v2.11.0 official release** (Identity Refresh; the prior v2.10.0 release re
 > **UI-INT-1** — the v2.11.0-style SESSION shell (PR #88), merged source in the v3.0.0 candidate: not released, not
 > deployed, not production-ready. Current gates: [STATUS.md](../STATUS.md).
 
+> **Current-status note (2026-12-15; the notes above and the table below are kept as written).** v3.0.0 was
+> published as a software pre-release on 3 December 2026, development moved to the clean-slate repository
+> `noryune/tamosnext` on 14 December 2026, and on 15 December 2026 the Owner reported v3.0.0 deployed to production
+> (not independently verified; no gate changed). The project is in an **operational stabilization period** with
+> application development frozen. **Full Feature Parity** and **Employee Contract Management** in SESSION are future
+> backlog, deferred and not authorized. Current sequence: [Milestone_Roadmap.md](Milestone_Roadmap.md); current
+> status: [STATUS.md](../STATUS.md).
+
 > **Reading the commit references below.** Every SHA in this table is a **predecessor-repository** commit
 > — the UX-006, Readiness and release work all landed in
 > [`fanoryu/TAM-OS`](https://github.com/fanoryu/TAM-OS) before the clean migration. They do **not** resolve
@@ -61,7 +69,7 @@ the **v2.11.0 official release** (Identity Refresh; the prior v2.10.0 release re
 **Sequence (maintainer ruling, 2026-09-29, refined by ARCH-GOV-2):** ARCH-GOV-2 → SDR-0002 →
 Distribution-1 → **Multi-User implementation** (backend foundation → authentication/session →
 authoritative identity → authorization/data scope → audit/backup → authenticated E2E → "Acting as"
-removal) → production readiness/security review → `finance.reliabilityindonesia.com` cutover →
+removal) → production readiness/security review → production cutover →
 **PILOT-1** → Pilot Findings / Remediation → Pilot Exit Review → General-Use Readiness → v3.0.0. Detail:
 [Milestones](../05-milestones/Milestones.md); cutover gate: [`DEPLOYMENT.md`](../DEPLOYMENT.md) §8.
 

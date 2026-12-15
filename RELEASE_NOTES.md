@@ -18,6 +18,12 @@ migration); `ACTIONS` **21** (20 at v2.11.0; BF-4a2 added `account.manage`).
 > production-approved, and passes no gate — Gate D and Gate R stay on **HOLD**, release-v3.0.0 stays HOLD as the
 > production release gate, E12 is OPEN and Phase E is NO-GO. The candidate wording in this section is kept as recorded.
 
+> **Operational status (15 December 2026).** The Owner reports that v3.0.0 has been deployed to production, that the
+> CEO signed in and that the initial operational checks succeeded. This is an Owner report, not independently
+> verified evidence; it closes no gate, grants no security clearance and does not make v3.0.0 a stable GitHub
+> release. v2.11.0 remains the Latest stable release. The readiness table below is kept as recorded on 3 December
+> 2026; current status: [`docs/STATUS.md`](docs/STATUS.md).
+
 > **Status update (2026-11-13; this candidate record is kept as written).** The figures in this section describe the
 > candidate as prepared on `main` @ `8ef3d6be` (102 package files, migrations 0001–0035, package digest `819f74ac…`).
 > Finance Phase 1 has since merged into the v3.0.0 candidate on `main` as source (PR #85; see

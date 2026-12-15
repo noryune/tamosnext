@@ -9,6 +9,12 @@ AI assistants get productive quickly. It is descriptive (what *is*), whereas
 authoritative module map, see [`ARCHITECTURE.md`](ARCHITECTURE.md) — this file summarizes and points
 there rather than duplicating it.
 
+**Current state (2026-12-15):** the canonical repository is `noryune/tamosnext` (public, clean-slate root commit
+`8671925`; accepted repository baseline `ea96105`, development frozen 2026-12-14). The Owner reports v3.0.0 deployed
+to production with CEO sign-in and the initial operational checks successful; this is not independently verified and
+changes no gate. v2.11.0 remains the Latest stable GitHub release and v3.0.0 a pre-release. Authoritative current
+status: [docs/STATUS.md](docs/STATUS.md). The paragraphs below keep their dated context.
+
 **Release candidate (on main; current status in docs/STATUS.md):** `APP_VERSION` **3.0.0 — "Core SESSION Foundation"** (MAJOR, Owner
 decision 2026-11-05): the Distribution-1 package `tam-os-v3.0.0-package.zip`, SESSION-only, Core SESSION scope, LOCAL
 areas not migrated. It is a candidate until a separately authorized merge, tag and GitHub Release; **v2.11.0 remains
@@ -832,7 +838,7 @@ repository (no longer skipped — it runs and its analysis/SARIF upload succeed)
 public visitors. Publication changed no application behavior — **PILOT-1 remains ON HOLD** and
 backend implementation had **not started** at publication (BF-1, above, is its first source-only slice). HOSTING-0 (2026-09-29) retired the earlier "pending VPS" assumption:
 no VPS is required. The target is the existing Hostinger Premium Web Hosting at
-`finance.reliabilityindonesia.com` (not yet cut over), serving both the frontend and — per
+the production hostname (not yet cut over at that date), serving both the frontend and — per
 [ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md), which superseded the
 Supabase-based ADR-0003 — a same-origin PHP + MariaDB backend at `/api/*`. Real company data enters
 only after the multi-user readiness gate — see
@@ -1760,7 +1766,7 @@ Directions (no committed release numbers unless already approved):
   sequencing ruling** resolved the resulting circular dependency, and ARCH-GOV-2 refined it to:
   ARCH-GOV-2 → SDR-0002 → Distribution-1 → backend foundation → authentication/session →
   authoritative identity → authorization/data scope → audit/backup → authenticated E2E → "Acting as"
-  removal → production readiness/security review → `finance.reliabilityindonesia.com` cutover →
+  removal → production readiness/security review → production cutover →
   PILOT-1. Distribution-1 is no longer gated on the pilot, and now precedes the backend because the
   inlined single file cannot carry a strict CSP (ADR-0002 carries appended notes; its decision is
   unchanged) — see

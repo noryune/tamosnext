@@ -4,9 +4,9 @@ Current development and gate state: [docs/STATUS.md](docs/STATUS.md). Published 
 descriptions below are not a claim that the current SESSION source lacks a backend. Security
 reporting, data-custody rules and accepted SDR decisions remain authoritative.
 
-TAM Intelligence OS is proprietary internal software for **PT Total Asset Manajemen**. It stores
-finance, payroll, employee, and contract data locally in the browser. Please treat security issues
-with care.
+TAM Intelligence OS is proprietary internal software for **PT Total Asset Manajemen**. It handles
+finance, payroll, employee, and contract data: v3.0.0 (SESSION) keeps it in a server database behind a same-origin
+API, and the earlier v2.x releases (LOCAL) keep it in the browser. Please treat security issues with care.
 
 This policy covers the canonical repository `noryune/tamosnext` (a clean-slate snapshot, 14 December 2026, of
 `noryune/TAMOS` — `fanoryu/TAMOS` until 14 December 2026, renamed from `fanoryu/TAM-OS-Next` on 4 December 2026 —
@@ -32,8 +32,8 @@ report a suspected vulnerability through Issues, pull requests, commits, or disc
 
 ### Do not use these routes for a vulnerability
 
-- The GitHub issue tracker. Its Issues are visible to every collaborator and would become visible to
-  **anyone on the internet** if the repository were made public again — never disclose an unfixed
+- The GitHub issue tracker. This repository is public, so its Issues are visible to **anyone on the
+  internet** — never disclose an unfixed
   vulnerability, credentials, infrastructure secrets, confidential data, or other sensitive security
   information there.
 - Pull request titles, descriptions, or review comments.
@@ -110,7 +110,9 @@ unreleased source are welcome through the same private channel.
 v3.0.0 is published as a software pre-release (3 December 2026; not Latest, not deployed); v2.11.0 remains the
 Latest stable release, and the statements above about the published release describe v2.11.0. The v3.0.0 final
 candidate adds an installation archive, `TAM-OS-NEXT-v3.0.0.zip`, for an Owner-led
-installation; it is not installed and target-server security is unverified (E12 external review OPEN). In SESSION mode
+installation. On 15 December 2026 the Owner reported v3.0.0 deployed to production; that report is not
+independent evidence, target-server security is not verified in this repository, the E12 external security review
+is OPEN, and no security clearance has been given ([status](docs/STATUS.md)). In SESSION mode
 the server authorizes every write; CEO batch pages call the same per-record endpoints and gain no new permission. The
 CEO break-glass password reset runs on the server as the locked bootstrap database account with column-level grants
 only (`tools/deployment/sql/05-bootstrap-recovery-grants.sql`). The archive carries placeholders, never credentials,
@@ -203,10 +205,22 @@ The published release of TAM Intelligence OS is client-only. Understanding its d
 - Real company data must never be committed to the repository or pasted into issues, PRs, logs, or
   screenshots. See [`docs/DATA-SAFETY.md`](docs/DATA-SAFETY.md) and
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **v3.0.0 (SESSION)** keeps business records in the server database, reached only through the same-origin
+  `/api/*`; the browser holds fetched data in memory and one whitelisted display-preference key. Database backups
+  are encrypted and kept off-host by the operator; configuration and secrets live outside the web root and outside
+  this repository ([`docs/DATA-SAFETY.md`](docs/DATA-SAFETY.md)).
 - This repository is **public** and holds no company data. Public visibility is not an open-source
   grant ([`LICENSE`](LICENSE)). Source published earlier from `fanoryu/TAM-OS-Next` (public until
   4 December 2026) and `noryune/TAMOS` (public from 11 December 2026) must be treated as already disclosed. Production data and configuration are maintained separately in a private layer (see
   [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
+
+## Repository security controls
+
+`noryune/tamosnext` runs CodeQL (JavaScript/TypeScript and Actions), GitHub secret scanning with push protection,
+Dependabot alerts and security updates, and a pinned Gitleaks scan; the build verifier adds the backend boundary
+rules and five GitHub Actions hygiene checks. Semgrep was retired on 14 December 2026, and no claim of equivalent
+coverage is made. What each control does and its known limits: [`tools/security/README.md`](tools/security/README.md).
+These controls are repository hygiene, not a security review of a deployed system.
 
 ## Security Decision Records (SDR)
 
