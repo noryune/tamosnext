@@ -1,8 +1,27 @@
 # Data Safety — TAM Intelligence OS
 
-TAM Intelligence OS stores finance, payroll, employee, and contract data **locally** — in the
-browser's `localStorage` (standalone file) or the Claude Artifact storage environment. Data never
-leaves the device on its own. These invariants protect that data across releases.
+TAM Intelligence OS has two data models. **SESSION** (v3.0.0, the active application) keeps business records in
+the server database behind the same-origin API (ADR-0004); the browser never reaches the database and is not a
+second authoritative copy. **LOCAL** (the published v2.x line, retained in source) stores data in the browser's
+`localStorage` (standalone file) or the Claude Artifact storage environment. SESSION does not migrate LOCAL data.
+
+## SESSION data custody and recovery
+
+- **Authoritative store.** The server database is the only authoritative copy; moving data between LOCAL and
+  SESSION would be an explicit, documented migration (`CLAUDE.md` §7.7). None exists.
+- **Backups.** Recovery rests on the hosting provider's backup plus an encrypted, off-host database backup made with
+  `server/bin/backup.php` (OPS-1) and restored with its restore tooling (OPS-2); the procedure, key custody and
+  evidence list are in [`DEPLOYMENT.md`](DEPLOYMENT.md) section 8. `CLAUDE.md` §7.5 requires the nightly encrypted
+  off-host dump to run, and a restore to be rehearsed, before real company data is entered. The Owner reports
+  that a backup and a restore succeeded in the initial production checks; that report is not independent
+  evidence, and formal evidence reconciliation (including E7) is a separate workstream.
+- **Secrets.** Database credentials, session and token keys, mail and deployment credentials live outside the web
+  root and outside this repository. Never paste them into issues, PRs, logs or screenshots.
+
+## LOCAL data
+
+The rest of this document applies to the LOCAL data model. Data never leaves the device on its own. These invariants
+protect that data across releases.
 
 ## Invariants that must not change accidentally
 
@@ -56,7 +75,7 @@ change is an **intentional, documented migration**:
 
 ## Privacy posture
 
-- No network calls carry user data; the app runs entirely client-side and makes no third-party request
-  (the XLSX parser is vendored and served same-origin; fonts are embedded). The future multi-user backend permitted by `CLAUDE.md` §4.3
-  (ADR-0004: a same-origin PHP API) is not implemented; when it is, user data travels only to that API.
+- The page makes no third-party request (the XLSX parser is vendored and served same-origin; fonts are embedded).
+  In LOCAL no network call carries user data. In SESSION user data travels only to the same-origin API permitted by
+  `CLAUDE.md` §4.3 (ADR-0004).
 - Exports (CSV / JSON) are generated locally and downloaded by the user; they are never transmitted.

@@ -3,7 +3,8 @@
 **`noryune/tamosnext` (14 December 2026).** This repository is a clean-slate snapshot of `noryune/TAMOS` main
 `05dbf1a4c8c31febb9688ec5a83b36b2d6a9600a` (tree `d8924bb1766e5a495ae84462a79f066257abb88e`), plus the
 repository-pointer and Semgrep-retirement (SAST-1) changes recorded in its initial commit. It carries no earlier Git
-history; `noryune/TAMOS` (`fanoryu/TAMOS` until 14 December 2026) keeps that history, the tags and the Releases.
+history; `noryune/TAMOS` (`fanoryu/TAMOS` until 14 December 2026) keeps that history, the tags and the Releases, and is
+now private and archived, so they are not publicly accessible.
 The account below describes how `noryune/TAMOS` itself began.
 
 `TAM-OS-Next` — renamed **`fanoryu/TAMOS`** and made private on 4 December 2026 (same repository, history, tags

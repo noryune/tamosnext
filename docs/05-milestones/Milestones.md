@@ -181,7 +181,7 @@ recorded there as a forward-pointer note; the ADR's decision is unchanged). The 
 
 **ARCH-GOV-1 → SDR-0002 → Distribution-1 → Multi-User implementation** (Supabase Auth, shared
 persistence, RLS, authoritative identity integration, authenticated authorization E2E, removal of
-production "Acting as") **→ production readiness validation → `finance.reliabilityindonesia.com`
+production "Acting as") **→ production readiness validation → production
 cutover → PILOT-1**, followed by the recorded Post-Pilot Findings & Remediation, Pilot Exit Review and
 General-Use Readiness.
 
@@ -191,7 +191,7 @@ existing Hostinger hosting. The binding sequence is now:
 
 **ARCH-GOV-2 → SDR-0002 → Distribution-1 → backend foundation → authentication/session →
 authoritative identity → authorization/data scope → audit/backup → authenticated E2E → "Acting as"
-removal → production readiness/security review → `finance.reliabilityindonesia.com` cutover →
+removal → production readiness/security review → production cutover →
 PILOT-1**.
 
 Distribution-1 keeps its place before the backend for a new reason: a strict Content-Security-Policy,
@@ -479,10 +479,19 @@ against a hostile client.
 - a per-milestone Sprint Assignment.
 
 The host is settled: frontend and backend both on the existing Hostinger Premium Web Hosting at
-`finance.reliabilityindonesia.com`, with the cutover gate in [`DEPLOYMENT.md`](../DEPLOYMENT.md) §8.
+the production hostname, with the cutover gate in [`DEPLOYMENT.md`](../DEPLOYMENT.md) §8.
 **No VPS and no managed backend service are required.** "Acting as" is removed
 from production only after authenticated E2E passes, with no automatic CEO/Employee fallback (see
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md), security boundary).
+
+## Operational Stabilization — **Current** (from 2026-12-14)
+**Theme:** run v3.0.0 and learn from it before adding scope.
+
+The Owner accepted the repository baseline `ea96105` on 14 December 2026 and froze application development and
+repository maintenance. On 15 December 2026 the Owner reported v3.0.0 deployed to production with CEO sign-in and the
+initial operational checks successful; this is not independently verified and changes no gate
+([STATUS.md](../STATUS.md)). Full Feature Parity and Employee Contract Management are deferred future backlog, not
+authorized.
 
 ## General-Use Readiness / Hardening — **Future**
 **Theme:** the work between "a controlled pilot succeeded" and "anyone may use this".

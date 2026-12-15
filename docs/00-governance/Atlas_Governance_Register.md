@@ -55,7 +55,7 @@ as files (no fabricated bodies; `CLAUDE.md` §16.4).
 
 Milestone Epsilon was **formally re-chartered from Workflow to Repository Adoption** through the accepted
 Atlas governance sequence beginning with **ATR-008**. The original Workflow charter is preserved as
-superseded history in [`Milestones.md`](../05-milestones/Milestones.md#milestone-epsilon--repository-adoption).
+superseded history in [`Milestones.md`](../05-milestones/Milestones.md#milestone-epsilon--completed).
 
 | Artifact | Title | Status |
 |---|---|---|

@@ -10,6 +10,17 @@ on HOLD, Hostinger stays NO-GO, E12 is OPEN and Phase E is NO-GO. Status words i
 merged", "proposed for merge" or "not released" are kept as recorded; AWP-05, ARCH-OT-1, PAY-DRIFT-1 and CR-01 are
 merged into `main` (PRs #100–#103).
 
+### Repository and documentation (after the v3.0.0 pre-release)
+- **Clean-slate repository (14 December 2026).** Development moved to the public repository `noryune/tamosnext`, one
+  root commit (`8671925`) snapshotting `noryune/TAMOS` main `05dbf1a` without the earlier Git history
+  ([`PROVENANCE.md`](PROVENANCE.md)). Semgrep was retired (SAST-1); `tools/security/check-workflow-hygiene.js` adds
+  five GitHub Actions hygiene checks to the verifier. No runtime, schema or package change.
+- **Browser QA (PRs #1 and #2).** The Browser QA workflow was re-pinned to `8671925`, and its sign-out steps now open
+  the sidebar profile menu first; the run on `ea96105` passed 13 of 13. Test-only; no runtime change.
+- **Owner-reported production deployment (15 December 2026).** The Owner reports v3.0.0 deployed to production with
+  CEO sign-in and the initial operational checks successful; not independently verified here, and no gate value
+  changed ([`docs/STATUS.md`](docs/STATUS.md)). Current-state documents were refreshed to match.
+
 ### Added
 - **v3.0.0 final candidate — UX-OPS-1 operational simplification and release-blocker corrections (merged by PR
   #114 as `93487f4`; in the v3.0.0 software pre-release; not deployed).** Developed under Owner GOs of 1–2 December 2026 on

@@ -117,10 +117,16 @@ manifest. Full steps:
 4. If any confidential file is ever committed to the source core by mistake, treat it as disclosed:
    purge it from history, rotate anything sensitive, and follow [`SECURITY.md`](../SECURITY.md).
 
-## 8. Production hosting — target (not yet cut over)
+## 8. Production hosting
 
-**Target:** `https://finance.reliabilityindonesia.com`, on the company's existing **Hostinger Premium
-Web Hosting** (hPanel), which it shares with the `reliabilityindonesia.com` web presence. It is **not**
+> **Status update (2026-12-15).** The Owner reports that v3.0.0 has been deployed to production, with CEO sign-in
+> and the initial operational checks successful. This is an Owner report: no item of the cutover gate at the end of
+> this section is evidenced in this repository, and none is ticked here; the Owner also reports a successful backup
+> and restore, and formal evidence reconciliation is a separate workstream. The HOSTING-0 observation and the "not
+> deployed" statements below are dated records kept as written. Current status: [STATUS.md](STATUS.md).
+
+**Target:** the production hostname (recorded in the private company layer), on the company's existing
+**Hostinger Premium Web Hosting** (hPanel), which it shares with the company website. It is **not**
 a VPS. HOSTING-0 (2026-09-29) observed that the hostname already resolves to Hostinger with valid HTTPS
 behind Hostinger's CDN, and that it serves the Hostinger default page — **TAM OS is not deployed
 there.** A separately hosted TAM OS copy exists but is **pre-operational**: no real company data has
@@ -412,7 +418,7 @@ is entered.
 Host evidence still needed for production restore: whether Hostinger allows SSH port forwarding to the database (before
 PILOT-1). E7 remains open until the restore rehearsal above passes.
 
-**Cutover gate.** TAM OS replaces the default page at `finance.reliabilityindonesia.com` — and real
+**Cutover gate.** TAM OS replaces the default page at the production hostname — and real
 company data may be entered — only when **all** of the following hold. A visible login form is not
 readiness.
 

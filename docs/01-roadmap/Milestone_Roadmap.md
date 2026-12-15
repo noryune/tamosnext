@@ -32,6 +32,9 @@ them into named eras. Detailed, per-milestone scope is recorded in
 | **Phased Full Parity** | Upcoming | The remaining LOCAL domains migrate to SESSION **one domain at a time**, each separately authorized, verified and released |
 | **Production Readiness & Cutover** | Future · separately gated | Production Gate D on a tagged release and Gate R; E7 restore rehearsal, E8 data residency, E10 Hostinger 2FA, E12 external security review, governed mail, production-only secrets and keys, SDR-0002 §22 items 1 and 8 on the production host, the `DEPLOYMENT.md` §8 cutover gate |
 | **General-Use Readiness** | Future | The gap between "a controlled pilot succeeded" and "anyone may use this"; scope defined after the exit review |
+| **v3.0.0 production deployment** | **Owner-reported · not independently verified** (2026-12-15) | The Owner reports v3.0.0 deployed to production with CEO sign-in and initial operational checks successful. No gate value changed; see [STATUS.md](../STATUS.md) |
+| **Operational Stabilization** | **Current** (from 2026-12-14) | Development frozen; only separately authorized work (documentation modernization, programmer handover, deployment readiness). Observe and record operational issues before any new feature work |
+| **Employee Contract Management (SESSION)** | Future backlog · **not authorized** | Bring contracts into SESSION; deferred by the Owner (2026-12-15) |
 | **Zeta** | Upcoming | Intelligence Layer — read-only analytical clients of the Domain |
 | **Omega** | Upcoming | Enterprise Platform — fully Domain-governed operations |
 
@@ -49,6 +52,14 @@ sequence above.
 *Status update (2026-11-13; rows and paragraphs above kept as written):* `APP_VERSION` on `main` is 3.0.0, the
 unreleased candidate; the latest published version is still 2.11.0. Finance Phase 1 (row above) is merged source in
 that candidate, not released and not deployed. Current gates: [STATUS.md](../STATUS.md).
+
+*Status update (2026-12-15; rows and paragraphs above kept as written):* v3.0.0 is a software pre-release (3 December
+2026); the Owner reports it deployed to production on 15 December 2026, which is not independently verified and
+changes no gate. Staging Deployment, Staging Stabilization, GitHub Repository Cleanup and Documentation Simplification
+above are dated rows: no staging deployment is recorded as completed, the production deployment is known only from
+the Owner's report, and repository work continues in
+`noryune/tamosnext`. The current period is Operational Stabilization; Phased Full Parity and Employee Contract
+Management are future backlog and not authorized. Current gates: [STATUS.md](../STATUS.md).
 
 **README Badge & Link Audit — recorded findings (future cleanup; not fixed here).**
 

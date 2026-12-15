@@ -15,19 +15,20 @@ For the *current* state of the project (modules, roadmap, decisions), see
 
 ---
 
-Current source and gates: [docs/STATUS.md](docs/STATUS.md). The client-only premise in sections 1
-and 4 describes the historical LOCAL baseline. The separately authorized ADR-0004 backend now
-exists in source; this pointer changes no engineering law, approval gate or accepted decision.
+Current source and gates: [docs/STATUS.md](docs/STATUS.md). Sections 1, 4 and 7 describe the active
+SESSION architecture and the retained LOCAL baseline; this pointer changes no engineering law, approval
+gate or accepted decision.
 
 ## 1. Project Identity
 
 TAM Intelligence OS is a **proprietary, single-page** finance, payroll, and operations application for
-**PT Total Asset Manajemen**. The shipped application is **client-side**: it runs entirely in the
-browser with **no backend, no database, and no runtime dependencies**, and all data is stored locally
-on the user's device. It is transitioning — only through separately authorized milestones — to the
-shared multi-user architecture accepted in
-[ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md) (see §4.3). Until that
-work lands, no backend exists and none may be described as implemented.
+**PT Total Asset Manajemen**. Its active architecture is **SESSION**: a classic-script browser client,
+served as a static package from the same origin as the PHP API at `/api/*` over MariaDB/MySQL accepted in
+[ADR-0004](docs/03b-repository-adr/ADR-0004-hostinger-same-origin-backend.md) (see §4.3). The server holds the
+authoritative business data and enforces authentication and authorization. The earlier **LOCAL**
+architecture — client-only, with no backend or database and all data stored in the browser on the user's
+device — remains in source for the published v2.x line, and its invariants stay protected (§7). The
+frontend has no runtime dependency beyond the vendored spreadsheet parser (§6.2).
 
 - It is **not** open source. See [`LICENSE`](LICENSE) and [`PROPRIETARY-LICENSE-NOTICE.md`](PROPRIETARY-LICENSE-NOTICE.md).
 - It handles **confidential** finance, payroll, employee, and contract data. Treat all data as
@@ -74,17 +75,16 @@ duplicate that map here.
 2. **Load order is behavior-critical (MUST).** Top-level `const` initializations depend on order.
    The load order lives in exactly one manifest; `index.html` mirrors it, and the build/verify tools
    read it. If you add or move a module, update the manifest **and** `index.html` together.
-3. **Client-only until the authorized backend lands (MUST).** The shipped application is client-only.
-   The **only** server, database, or API that may be introduced is the backend accepted in ADR-0004 —
-   a same-origin PHP API at `/api/*` over MariaDB/MySQL on the existing Hostinger web hosting — and
-   only through separately authorized Multi-User milestones. Any other server, API, database, managed
-   backend service, VPS, or client-side data synchronization requires a further ADR. The browser is an
-   **untrusted client**: once the backend exists, authentication, authorization and read scope are
-   enforced by its central policy and data-access layer, the browser never reaches the database, and
-   client-side checks are UX affordance only. The page makes no third-party network request: the
-   spreadsheet parser is vendored and typography is embedded, so its only network peer, once
-   implemented, is that same-origin API. Until then no user data is transmitted; afterwards it is
-   transmitted only to that API.
+3. **The ADR-0004 backend is the only backend (MUST).** The **only** server, database, or API permitted
+   is the backend accepted in ADR-0004 — a same-origin PHP API at `/api/*` over MariaDB/MySQL on the
+   existing Hostinger web hosting. It exists, and it changes only through separately authorized
+   milestones. Any other server, API, database, managed backend service, VPS, or client-side data
+   synchronization requires a further ADR. The browser is an **untrusted client**: authentication,
+   authorization and read scope are enforced by the backend's central policy and data-access layer, the
+   browser never reaches the database, and client-side checks are UX affordance only. The page makes no
+   third-party network request: the spreadsheet parser is vendored and typography is embedded, so its
+   only network peer is that same-origin API, and user data is transmitted only to it. The LOCAL build
+   transmits no user data.
 4. **Derived, not duplicated (SHOULD).** Prefer computing display state from stored data at render
    time over storing new flags — this avoids migrations and stale state.
 5. **CSS is a golden master (MUST).** Styles are treated as frozen; changes to CSS are exceptional
@@ -130,9 +130,9 @@ contributor contract is [`CONTRIBUTING.md`](CONTRIBUTING.md).
 3. **Migration flags persist (MUST).** A migration that has run must not run again; its flag must not
    be dropped.
 4. **The shipped build seeds no data (MUST).** A fresh install starts empty.
-5. **Backups are a recovery contract (MUST).** The Complete Backup format is stable while local
+5. **Backups are a recovery contract (MUST).** The Complete Backup format is stable while LOCAL
    storage is in use. Destructive actions must snapshot data first and require explicit confirmation.
-   Once authoritative data lives in the ADR-0004 backend database, recovery rests on the provider
+   Authoritative SESSION data lives in the ADR-0004 backend database; its recovery rests on the provider
    backup plus a nightly, encrypted, off-host database dump, which must be in place and
    restore-rehearsed before real company data is entered.
 6. **Never store secrets.** No credentials, tokens, or keys in state, storage, or the repository. A
