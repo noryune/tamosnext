@@ -11,7 +11,7 @@ migration); `ACTIONS` **21** (20 at v2.11.0; BF-4a2 added `account.manage`).
 > here approves a deployment: Gate D and Gate R stay on **HOLD**.
 
 > **Publication status (3 December 2026).** v3.0.0 is published as a **software pre-release**
-> ([GitHub release `v3.0.0`](https://github.com/noryune/TAMOS/releases/tag/v3.0.0); annotated tag on merge
+> (GitHub release `v3.0.0` in `noryune/TAMOS`, now a private, archived repository that is not publicly accessible; annotated tag on merge
 > commit `93487f438090390a91b65dea98e273cb8ad6fa16`, PR #114). It is **not** marked Latest: **v2.11.0 — Identity
 > Refresh remains the latest published release** and the Latest stable release. The GitHub release carries no assets;
 > the installation archive is held privately. A pre-release is not a production release: it is not deployed, not
@@ -200,7 +200,7 @@ by v2.11.0). It was **originally published on
 for historical provenance; not resolvable by public visitors),
 from annotated tag `v2.10.0` there (tag object `26c74071`, commit `335d53ed`), where it remains
 published, marked Latest and immutable. The same frozen artifact is now **canonically re-published,
-unchanged**, from [`fanoryu/TAM-OS-Next`](https://github.com/fanoryu/TAMOS). The asset is
+unchanged**, from `fanoryu/TAM-OS-Next` (now the private, archived `noryune/TAMOS`). The asset is
 `tam-os-v2.10.0.html` (**1,151,267 bytes**, SHA-256
 `60382271a6dcea23431fabb91e0d16abb03196e5cf64c6dc4da1e1af2c7fa704`), verified **byte-identical** to the
 repository artifact `dist/tam-os-v2.10.0.html` tracked here. `SCHEMA_VERSION` **remains 6** — this

@@ -10,7 +10,7 @@ API, and the earlier v2.x releases (LOCAL) keep it in the browser. Please treat 
 
 This policy covers the canonical repository `noryune/tamosnext` (a clean-slate snapshot, 14 December 2026, of
 `noryune/TAMOS` — `fanoryu/TAMOS` until 14 December 2026, renamed from `fanoryu/TAM-OS-Next` on 4 December 2026 —
-which keeps the earlier history and Releases) and the application builds produced from it.
+which keeps the earlier history and Releases and is now private and archived) and the application builds produced from it.
 
 ## Reporting a vulnerability (private)
 
@@ -150,7 +150,7 @@ Only the current codebase receives security fixes. Older builds are not maintain
 | Current `main` of `noryune/tamosnext` (v3.0.0 SESSION software pre-release; [status](docs/STATUS.md)) | ✅ |
 | Any earlier build or release | ❌ |
 
-> **Provenance.** `noryune/tamosnext` is the canonical repository from 14 December 2026, a clean-slate snapshot of `noryune/TAMOS` (`fanoryu/TAMOS` until 14 December 2026; named `fanoryu/TAM-OS-Next` until 4 December 2026), which keeps the earlier history, tags and Releases. v2.10.0 was
+> **Provenance.** `noryune/tamosnext` is the canonical repository from 14 December 2026, a clean-slate snapshot of `noryune/TAMOS` (`fanoryu/TAMOS` until 14 December 2026; named `fanoryu/TAM-OS-Next` until 4 December 2026), which keeps the earlier history, tags and Releases and is now private and archived. v2.10.0 was
 > **originally published** from the predecessor repository `fanoryu/TAM-OS`, which is retained as a
 > read-only archive, and the same byte-identical artifact is **canonically re-published** from this
 > repository under the tag `v2.10.0`. It is the same version, not a new one. The latest published

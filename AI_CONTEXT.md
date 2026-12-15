@@ -816,7 +816,7 @@ published and intact as the **prior release** (no longer Latest), described next
 **`noryune/tamosnext`**, a clean-slate snapshot of `noryune/TAMOS` main `05dbf1a4c8c31febb9688ec5a83b36b2d6a9600a`
 (application runtime and schema identical; no earlier Git history). `noryune/TAMOS` (`fanoryu/TAMOS` until
 14 December 2026; PUBLIC since 11 December 2026) is preserved as the historical development repository with its
-history, tags and Releases. Public visibility is not an open-source grant.
+history, tags and Releases; it is now private and archived (not publicly accessible; checked 2026-12-15). Public visibility is not an open-source grant.
 
 **Repository posture (2026-12-04, superseded).** On 4 December 2026 the Owner renamed the repository from
 `fanoryu/TAM-OS-Next` to **`fanoryu/TAMOS`** and changed its visibility to **PRIVATE**. Tags, Releases (v2.10.0,

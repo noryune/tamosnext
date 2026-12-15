@@ -63,7 +63,9 @@ private company layer, [DEPLOYMENT section 1](DEPLOYMENT.md)).
 Formal reconciliation of operational evidence is a separate workstream. The report does not change the Status contract. Its gate values are the last documented Owner decisions (D-2) and
 stay as recorded until the Owner rules on them with evidence; a deployment is not a gate closure, a security
 clearance or a stable release. GitHub publication is separate from deployment: v2.11.0 remains the Latest stable
-release and v3.0.0 remains a pre-release, both in `noryune/TAMOS`; `noryune/tamosnext` has no tags or Releases.
+release and v3.0.0 remains a pre-release, both in `noryune/TAMOS`, which is now private and archived (its Releases
+are retained but not publicly accessible; checked 2026-12-15). `noryune/tamosnext` has no tags or Releases. The
+deployed application version is v3.0.0; v2.11.0 and v3.0.0 are historical GitHub release records.
 
 | Item | State | Basis |
 |---|---|---|
@@ -74,7 +76,7 @@ release and v3.0.0 remains a pre-release, both in `noryune/TAMOS`; `noryune/tamo
 | Formal operational acceptance | Not recorded | — |
 | Formal backup and restore evidence (E7) | Not reconciled; separate workstream | [DEPLOYMENT section 8](DEPLOYMENT.md) |
 | E12 external security review | OPEN | Last recorded state |
-| GitHub publication | v2.11.0 Latest; v3.0.0 pre-release | `noryune/TAMOS` Releases |
+| GitHub publication | v2.11.0 Latest; v3.0.0 pre-release | `noryune/TAMOS` Releases (private, archived) |
 
 The current period is **operational stabilization**: application development and repository maintenance are frozen
 (Owner, 2026-12-14). Only separately authorized work proceeds; this documentation refresh is one such workstream.
@@ -88,7 +90,9 @@ scanning or secret scanning; see [SECURITY.md](../SECURITY.md). The rename chang
 
 On 14 December 2026 `fanoryu/TAMOS` became `noryune/TAMOS`, and development moved to the public repository
 `noryune/tamosnext`, a clean-slate snapshot of `noryune/TAMOS` main `05dbf1a` without the earlier Git history.
-`noryune/TAMOS` keeps that history, the tags and the Releases (v2.11.0 Latest, v3.0.0 pre-release) unchanged.
+`noryune/TAMOS` keeps that history, the tags and the Releases (v2.11.0 Latest, v3.0.0 pre-release) unchanged. It is
+now private and archived, so they are not publicly accessible; the v2.11.0 artifact is retained in this repository as
+[dist/tam-os-v2.11.0.html](../dist/tam-os-v2.11.0.html).
 The snapshot changed no gate, release, package or runtime behaviour.
 
 The 2026-12-04 statement above about the private repository's missing rulesets and scanning describes
@@ -101,7 +105,7 @@ listed in [SECURITY.md](../SECURITY.md) and [tools/security](../tools/security/R
 
 On 3 December 2026 the Owner authorized merging PR #114 (true merge commit
 `93487f438090390a91b65dea98e273cb8ad6fa16`), the annotated tag `v3.0.0` on that commit, and a GitHub
-[pre-release](https://github.com/noryune/TAMOS/releases/tag/v3.0.0) with no release assets (the repository is
+pre-release (in `noryune/TAMOS`, now private and archived) with no release assets (the repository is
 public; the installation archive is held privately). The pre-release is not marked Latest; v2.11.0 remains the
 Latest stable release. The `Release` workflow stays disabled and did not run. This GO authorized the software
 pre-release only. It did not lift D-2: release-v3.0.0 (as the production release gate), Gate D and Gate R stay
